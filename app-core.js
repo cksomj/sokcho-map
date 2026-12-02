@@ -9106,3 +9106,40 @@ function s12CurveH206(){const P=[[0,0],[186,80],[211,120],[227,160],[241,215],[2
     return r;};
   const lay=s12ZoomLayoutH195;window.s12ZoomLayoutH195=s12ZoomLayoutH195=function(){const ov=document.getElementById('s12-zoom-h195');if(ov&&ov.__resetH207)ov.__resetH207();return lay.apply(this,arguments);};
 })();
+/* ===== H208: 아파트·인터폰 카드를 새로 시작했다가 한 집도 체크하지 않고 나오면 '미완료'가 아니라 시작 안 한 것(봉사대기)으로 되돌린다 =====
+   상태·배정 전도인·S-13 배정 기록을 시작 전으로 되돌림. 이어하기(원래 미완료)는 그대로. */
+(function hookAptNoCheckH208(){
+  const st=startAptSvcSession;
+  window.startAptSvcSession=startAptSvcSession=function(cardId){
+    const card=S.apartmentCards.find(c=>c.id===cardId);
+    let undo=null;
+    if(card&&card.status!=='완료'&&card.status!=='진행중'&&card.status!=='미완료'){
+      let hadOpen=false;try{hadOpen=!!findOpenS13Cycle(loadS13Records(),s13TerritoryIdForAptCard(cardId));}catch(e){}
+      undo={cardId,prevStatus:card.status,prevPub:card.assignedPublisher,prevAt:card.assignedAt,hadOpen,startDone:apartmentCardCompletedUnits(card)};
+    }
+    const r=st.apply(this,arguments);
+    S.aptSession.undoH208=(undo&&S.aptSession.active&&S.aptSession.cardId===cardId)?Object.assign(undo,{startTime:S.aptSession.startTime}):null;
+    return r;};
+  const pa=pauseAptSvcSession;
+  window.pauseAptSvcSession=pauseAptSvcSession=function(){
+    const u=S.aptSession&&S.aptSession.undoH208;
+    const card=u&&S.apartmentCards.find(c=>c.id===u.cardId);
+    if(!S.aptSession.active||!u||!card||S.aptSession.cardId!==u.cardId||apartmentCardCompletedUnits(card)!==u.startDone){if(S.aptSession)S.aptSession.undoH208=null;return pa.apply(this,arguments);}
+    // 한 집도 체크하지 않음 → 시작 전으로
+    if(u.prevStatus==null)delete card.status;else card.status=u.prevStatus;
+    if(u.prevPub==null)delete card.assignedPublisher;else card.assignedPublisher=u.prevPub;
+    if(u.prevAt==null)delete card.assignedAt;else card.assignedAt=u.prevAt;
+    if(!u.hadOpen){try{
+      const recs=loadS13Records(),tid=s13TerritoryIdForAptCard(u.cardId);
+      recs.forEach(rec=>{if(rec.territoryId!==tid)return;
+        ['cycles','overflow'].forEach(k=>{const arr=rec[k]||[];const i=arr.findIndex(c=>!c.completedAt&&c.assignedAt===u.startTime);if(i>=0)arr.splice(i,1);});
+        rec.cycles.forEach((c,i)=>c.cycleIndex=i+1);});
+      const kept=recs.filter(rec=>rec.territoryId!==tid||(rec.cycles||[]).length||(rec.overflow||[]).length||rec.lastCompletedAt);
+      persistS13Records(kept);
+    }catch(e){console.warn('[H208] S-13 되돌리기 실패',e);}}
+    persistApartmentCards();
+    S.aptSession.active=false;S.aptSession.cardId=null;S.aptSession.startTime=null;S.aptSession.undoH208=null;
+    closeAptSvcFullscreen();goTab('home');renderHomeApartmentCardList();
+    toast('체크한 집이 없어 시작하지 않은 것(봉사대기)으로 두었습니다.');
+  };
+})();
