@@ -1,0 +1,42 @@
+/* H210: 배차 화면을 속초 앱과 같은 디자인으로 — 글꼴·색·카드·버튼·아이콘 (기능 코드는 그대로) */
+:root{
+  --blue:#3182F6;--blue-dark:#1B64DA;--blue-mid:#2272EB;--blue-light:#E8F3FF;--accent:#3182F6;
+  --pink:#C2255C;--pink-light:#FFF0F6;
+  --gray:#F2F4F6;--border:#E5E8EB;--text:#191F28;--text2:#6B7684;--white:#fff;
+  --shadow:0 2px 8px rgba(0,27,55,.06);--shadow-card:0 4px 16px rgba(0,27,55,.08);
+}
+html,body,button,input,select,textarea{font-family:"Pretendard Variable",Pretendard,-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Noto Sans KR",sans-serif!important;}
+body{background:#F2F4F6!important;color:var(--text);-webkit-font-smoothing:antialiased;letter-spacing:-.2px;}
+.wrap{max-width:520px!important;}
+.screen{padding:12px 14px calc(28px + env(safe-area-inset-bottom))!important;}
+/* 머리줄 */
+.top-bar{padding:10px 0 8px!important;margin-bottom:4px!important;position:sticky;top:0;z-index:20;background:#F2F4F6;}
+.top-title{font-size:19px!important;font-weight:800!important;letter-spacing:-.4px;}
+.back-btn{background:#191F28!important;color:#fff!important;border-radius:999px!important;padding:9px 16px!important;font-size:14px!important;font-weight:800!important;box-shadow:0 2px 8px rgba(0,0,0,.18)!important;}
+/* 카드 */
+.card{border:none!important;border-radius:20px!important;box-shadow:var(--shadow)!important;padding:16px!important;}
+.card-title{font-size:15px!important;font-weight:800!important;color:var(--text)!important;letter-spacing:-.3px!important;text-transform:none!important;}
+.edit-btn,.atb{background:var(--blue-light)!important;color:var(--blue-dark)!important;font-weight:800!important;padding:5px 12px!important;}
+/* 큰 버튼: 단색 + 은은한 그림자 */
+.auto-btn,.save-btn,.mbb,.enter-btn{background:var(--blue)!important;border-radius:16px!important;font-weight:800!important;letter-spacing:-.3px;box-shadow:0 4px 12px rgba(49,130,246,.28)!important;}
+.save-result-btn{background:#0B4A8F!important;border-radius:16px!important;font-weight:800!important;box-shadow:0 4px 12px rgba(11,74,143,.28)!important;}
+.move-btn{background:var(--blue)!important;border-radius:10px!important;}
+.mc2{border-radius:14px!important;font-weight:700!important;}
+/* 차량 카드·결과 카드 머리: 진한 청색 */
+.car-box{border:none!important;border-radius:18px!important;box-shadow:var(--shadow)!important;}
+.car-box-top,.result-card-header{background:linear-gradient(180deg,#1e5bb8,#0B4A8F)!important;}
+.result-card{border:none!important;border-radius:20px!important;box-shadow:var(--shadow-card)!important;}
+.driver-chip{border-radius:12px!important;}
+.pchip{border-radius:10px!important;font-weight:600!important;}
+/* 입력칸 */
+input[type=date],input[type=time],input[type=text],select{border:1.5px solid var(--border)!important;border-radius:12px!important;background:#F9FAFB!important;color:var(--text);}
+.sum-bar{background:#F9FAFB!important;border-radius:14px!important;}
+.sn{font-weight:800!important;}
+.day-row{background:#F9FAFB!important;border-radius:16px!important;}
+.history-item{border-radius:16px!important;}
+/* 창·알림 */
+.mb{border-radius:22px!important;}
+.toast{background:rgba(25,31,40,.92)!important;border-radius:999px!important;font-weight:700!important;bottom:calc(30px + env(safe-area-inset-bottom))!important;}
+/* 선 아이콘(속초 앱과 같은 그림) */
+.ui-ico-wrap{display:inline-flex;align-items:center;justify-content:center;vertical-align:-0.18em;line-height:1;}
+.ui-ico{width:1.15em;height:1.15em;flex-shrink:0;display:block;}

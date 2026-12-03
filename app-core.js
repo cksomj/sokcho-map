@@ -8276,13 +8276,17 @@ function setComplexDisabledH163(cn,on){
     signal:'<path d="M5 19a10 10 0 0 1 0-14M19 5a10 10 0 0 1 0 14M8.5 15.5a5 5 0 0 1 0-7M15.5 8.5a5 5 0 0 1 0 7"/><circle cx="12" cy="12" r="1.5"/>',
     link:'<path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/>',
     up:'<path d="M12 19V5M5 12l7-7 7 7"/>',
-    menu:'<path d="M4 7h16M4 12h16M4 17h16"/>'
+    menu:'<path d="M4 7h16M4 12h16M4 17h16"/>',
+    car:'<path d="M5 16V12.5L7 7.5a2 2 0 0 1 1.9-1.3h6.2A2 2 0 0 1 17 7.5l2 5V16"/><path d="M3.5 16h17v2.5a1 1 0 0 1-1 1H18a1 1 0 0 1-1-1V18H7v.5a1 1 0 0 1-1 1H4.5a1 1 0 0 1-1-1z"/><path d="M5.5 12.5h13"/><circle cx="8" cy="15.2" r=".6"/><circle cx="16" cy="15.2" r=".6"/>',
+    upload:'<path d="M12 15V3M7 8l5-5 5 5"/><path d="M4 17v3h16v-3"/>',
+    updown:'<path d="M12 4v16M8 8l4-4 4 4M8 16l4 4 4-4"/>'
   };
-  const MAP={'📍':'pin','✅':'check','🏪':'store','✏':'pencil','🖊':'pencil','🗺':'map','🔍':'search','🏢':'building','🏠':'home','🧭':'compass','📋':'clipboard','📞':'phone','💾':'save','⛶':'expand','▣':'shrink','⛔':'ban','🚫':'ban','🛑':'ban','👁':'eye','🗑':'trash','📚':'book','📅':'calendar','🔄':'refresh','📊':'chart','👥':'users','📝':'note','🗂':'folder','📂':'folder','⚠':'alert','⏸':'pause','⌖':'locate','☁':'cloud','🚪':'exit','↩':'exit','📈':'trend','🔐':'lock','🚩':'flag','⚙':'gear','📇':'contact','📥':'download','🖨':'printer','📄':'file','👆':'hand','📡':'signal','🔗':'link','⬆':'up','☰':'menu'};
+  const MAP={'🚗':'car','📤':'upload','↕':'updown','📍':'pin','✅':'check','🏪':'store','✏':'pencil','🖊':'pencil','🗺':'map','🔍':'search','🏢':'building','🏠':'home','🧭':'compass','📋':'clipboard','📞':'phone','💾':'save','⛶':'expand','▣':'shrink','⛔':'ban','🚫':'ban','🛑':'ban','👁':'eye','🗑':'trash','📚':'book','📅':'calendar','🔄':'refresh','📊':'chart','👥':'users','📝':'note','🗂':'folder','📂':'folder','⚠':'alert','⏸':'pause','⌖':'locate','☁':'cloud','🚪':'exit','↩':'exit','📈':'trend','🔐':'lock','🚩':'flag','⚙':'gear','📇':'contact','📥':'download','🖨':'printer','📄':'file','👆':'hand','📡':'signal','🔗':'link','⬆':'up','☰':'menu'};
   const keys=Object.keys(MAP).sort((a,b)=>b.length-a.length).map(k=>k.replace(/[.*+?^${}()|[\]\\]/g,'\\$&'));
   const RE=new RegExp('('+keys.join('|')+')\\uFE0F?','g');
   const TEST=new RegExp('('+keys.join('|')+')');
   const SKIP=new Set(['SCRIPT','STYLE','TEXTAREA','INPUT','OPTION','SELECT','TITLE','svg','SVG','NOSCRIPT']);
+  window.UI_ICON_H210={re:RE.source,test:TEST.source,svg:(c,x)=>iconFor(c,x)}; // H210: 배차 화면도 같은 아이콘
   function iconFor(ch,ctx){
     let k=MAP[ch];
     if(k==='eye'&&!/미리보기/.test(ctx))k='live'; // 실시간·봉사자 관리의 눈 → "실시간 신호" 아이콘
@@ -9143,3 +9147,67 @@ function s12CurveH206(){const P=[[0,0],[186,80],[211,120],[227,160],[241,215],[2
     toast('체크한 집이 없어 시작하지 않은 것(봉사대기)으로 두었습니다.');
   };
 })();
+/* ===== H209: 왕국전파자 배차시스템 통합 =====
+   인도자·관리자: ☰ [🚗 배차] → 앱 안 전체 화면(배차 화면 바로, 인도자 = 로그인한 사람)
+   관리자: 관리자 페이지 맨 아래 [🚗 배차관리] (원형 버튼 맨 끝)
+   자료는 속초 앱 서버(baechar_*_v1), 명단은 속초 앱 전도인·인도자 */
+const BAECHAR_VER_H209='20261203-h211';
+function canBaecharH209(){return S.role==='admin'||S.role==='leader';}
+function openBaecharH209(){
+  if(!canBaecharH209()){toast('배차는 인도자·관리자만 열 수 있습니다.');return;}
+  try{closeMainMenu();}catch(e){}
+  closeBaecharH209();
+  const ov=document.createElement('div');ov.id='baechar-ov-h209';
+  ov.innerHTML='<iframe src="baechar/index.html?mode=leader&v='+BAECHAR_VER_H209+'" title="배차" allow="clipboard-write"></iframe>';
+  document.body.appendChild(ov);document.documentElement.classList.add('baechar-open-h209');
+}
+function closeBaecharH209(){const ov=document.getElementById('baechar-ov-h209');if(ov)ov.remove();document.documentElement.classList.remove('baechar-open-h209');}
+function syncBaecharTabH209(){const t=document.getElementById('t-baechar');if(t)t.classList.toggle('hide',!canBaecharH209());}
+function ensureBaecharAdminH209(){
+  const wrap=document.getElementById('baechar-admin-h209');if(!wrap||wrap.querySelector('iframe'))return;
+  wrap.innerHTML='<iframe src="baechar/index.html?mode=admin&v='+BAECHAR_VER_H209+'" title="배차관리" style="width:100%;height:900px;border:0;display:block;border-radius:12px;background:#F4F6FA;"></iframe>';
+}
+(function hookBaecharH209(){
+  if(!ADM_GROUPS_H148.some(g=>g.k==='baechar'))ADM_GROUPS_H148.push({k:'baechar',icon:'🚗',label:'배차관리',title:'🚗 배차관리'});
+  const addSec=()=>{
+    if(document.querySelector('#p-admin .adm-sec[data-admgroup="baechar"]'))return;
+    const secs=document.querySelectorAll('#p-admin .adm-sec');if(!secs.length)return;
+    const last=secs[secs.length-1];
+    const sec=document.createElement('div');sec.className='adm-sec';sec.dataset.admgroup='baechar';
+    sec.innerHTML='<div class="adm-title">🚗 배차관리</div><div id="baechar-admin-h209"><button class="btn btn-p" style="width:100%;padding:12px;font-weight:900;" onclick="openAdminGroupH148(\'baechar\')">🚗 배차관리 열기 (일정·명단 속성·배차 기록·통계)</button></div>';
+    last.parentNode.insertBefore(sec,last.nextSibling);
+  };
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',addSec);else addSec();
+  try{renderAdmFabH148();}catch(e){}
+  const ap=applyAdminFocusH148;
+  window.applyAdminFocusH148=applyAdminFocusH148=function(){const r=ap.apply(this,arguments);if(S.adminFocusH148==='baechar')ensureBaecharAdminH209();return r;};
+  const fl=finishLogin;window.finishLogin=finishLogin=function(){const r=fl.apply(this,arguments);try{syncBaecharTabH209();}catch(e){}return r;};
+  const lo=doLogout;window.doLogout=doLogout=function(){closeBaecharH209();const r=lo.apply(this,arguments);try{syncBaecharTabH209();}catch(e){}return r;};
+})();
+/* H209: 배차 화면(별도 창)에 필요한 것만 열어 주는 통로 + 서버 감시 연결 정리 */
+const _baecharUnsubsH209=new Set();
+window.BAECHAR_API_H209={
+  role:()=>S.role, user:()=>S.user,
+  names:()=>{const nm=x=>typeof x==='string'?x:(x&&x.name)||'';return [...new Set([...(S.volunteers||[]).map(nm),...(S.leaders||[]).map(nm)].map(s=>String(s).trim()).filter(Boolean))];},
+  get:key=>storageGet(key), set:(key,v)=>storageSet(key,v),
+  watch:(key,cb,err)=>{if(typeof db==='undefined'||!db){err&&err();return ()=>{};}const u=db.collection('app_data').doc(key).onSnapshot(s=>{const raw=s.exists?s.data().value:null;if(s.exists){_storageCacheH105[key]=raw;try{localStorage.setItem(key,raw);}catch(e){}}cb(raw,s.exists);},e=>{err&&err(e);});_baecharUnsubsH209.add(u);return ()=>{try{u();}catch(e){}_baecharUnsubsH209.delete(u);};},
+  close:()=>closeBaecharH209(),
+  openListeners:()=>_baecharUnsubsH209.size
+};
+function stopBaecharWatchH209(){_baecharUnsubsH209.forEach(u=>{try{u();}catch(e){}});_baecharUnsubsH209.clear();}
+(function hookBaecharCleanupH209(){
+  const cb=closeBaecharH209;window.closeBaecharH209=closeBaecharH209=function(){const had=!!document.getElementById('baechar-ov-h209');const r=cb.apply(this,arguments);if(had&&!document.querySelector('#baechar-admin-h209 iframe'))stopBaecharWatchH209();return r;};
+  const lo=doLogout;window.doLogout=doLogout=function(){const w=document.getElementById('baechar-admin-h209');if(w)w.innerHTML='';stopBaecharWatchH209();return lo.apply(this,arguments);};
+})();
+/* H211: 배차 화면 "봉사 구역 번호"에 속초 앱의 실제 카드 번호를 제안(봉사대기 먼저) */
+window.BAECHAR_API_H209.cards=function(){
+  const out=[];const ord={standby:0,progress:1,done:2};
+  (S.zones||[]).forEach(z=>{if(!Array.isArray(z.polygon)||z.polygon.length<3)return;
+    let st='standby',txt='봉사대기';try{const m=getZoneStatusMeta(z.id);st=m.state;txt=m.text;}catch(e){}
+    const no=String(zoneDisplayLabel(z.id)||('#'+z.id)).replace(/^#/,'').trim();
+    out.push({no,name:(z.type==='commercial'?'상가 ':'')+displayZoneNameCleaned(z.name),state:st,text:txt,k:z.type==='commercial'?1:0});});
+  (S.apartmentCards||[]).forEach(c=>{if(typeof isCardDisabledH163==='function'&&isCardDisabledH163(c))return;
+    const st=c.status==='완료'?'done':(c.status==='미완료'||c.status==='진행중')?'progress':'standby';
+    out.push({no:String(c.number!=null?c.number:c.id),name:(isInterphoneCard(c)?'인터폰 ':'아파트 ')+aptCardDisplayName(c.name),state:st,text:st==='done'?'완료':st==='progress'?'미완료':'봉사대기',k:isInterphoneCard(c)?3:2});});
+  return out.sort((a,b)=>ord[a.state]-ord[b.state]||a.k-b.k||a.no.localeCompare(b.no,'ko',{numeric:true}));
+};

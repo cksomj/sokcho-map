@@ -1,0 +1,1741 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link rel="manifest" href="/manifest.json">
+<meta name="theme-color" content="#2E5FA3">
+<link rel="apple-touch-icon" href="/icon-192.png">
+<title>왕국전파자 배차시스템</title>
+<meta name="robots" content="noindex">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;500;700&family=Montserrat:wght@900&display=swap" rel="stylesheet">
+
+<style>
+:root {
+  --blue: #2196F3; --blue-dark: #1565C0; --blue-mid: #1976D2;
+  --blue-light: #E3F2FD; --accent: #42A5F5;
+  --pink: #993556; --pink-light: #FBEAF0;
+  --gray: #F4F6F9; --border: #E8ECF0;
+  --text: #1A1A2E; --text2: #6B7280; --white: #fff;
+  --shadow: 0 2px 16px rgba(33,150,243,0.10);
+  --shadow-card: 0 4px 24px rgba(33,150,243,0.13);
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: 'Noto Sans KR', sans-serif; background: #EEF4FB; color: var(--text); }
+.wrap { max-width: 420px; margin: 0 auto; min-height: 100vh; }
+.screen { display: none; padding: 16px 14px 32px; }
+.screen.active { display: block; }
+
+.main-screen { min-height: 100vh; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 48px 28px; text-align: center; background: linear-gradient(160deg,#E3F2FD 0%,#fff 55%,#EEF4FB 100%); }
+.emblem-wrap { position: relative; margin-bottom: 32px; width: 130px; height: 130px; margin-left: auto; margin-right: auto; }
+.emblem-ring1 { width: 130px; height: 130px; border-radius: 20px; background: rgba(46,95,163,0.15); position: absolute; }
+.emblem-ring2 { width: 150px; height: 150px; border-radius: 24px; background: rgba(46,95,163,0.08); position: absolute; }
+.emblem { position: absolute; top: 50%; left: 50%; transform: translate(-50%,-50%); width: 108px; height: 108px; border-radius: 16px; background: #2E5FA3; display: flex; align-items: center; justify-content: center; box-shadow: 0 8px 32px rgba(46,95,163,0.5),0 0 0 4px rgba(46,95,163,0.15); }
+.main-title { font-size: 26px; font-weight: 700; color: var(--text); line-height: 1.4; margin-bottom: 6px; }
+.main-title span { color: var(--blue); }
+.main-sub { font-size: 11px; color: var(--text2); letter-spacing: 3px; margin-bottom: 22px; text-transform: uppercase; }
+.verse-box { background: rgba(33,150,243,0.06); border-radius: 12px; padding: 14px 18px; margin-bottom: 28px; text-align: center; width: 100%; }
+.verse-text { font-size: 13px; color: var(--blue-dark); line-height: 1.9; font-style: italic; font-weight: 500; }
+.info-card { width: 100%; background: var(--white); border-radius: 16px; padding: 14px 18px; margin-bottom: 16px; text-align: left; box-shadow: var(--shadow); border: 1px solid var(--border); }
+.info-label { font-size: 11px; color: var(--text2); letter-spacing: 1px; text-transform: uppercase; margin-bottom: 4px; }
+.info-val { font-size: 14px; font-weight: 600; color: var(--text); }
+.leader-select-wrap { width: 100%; margin-bottom: 14px; }
+.leader-select-wrap select { width: 100%; font-size: 15px; padding: 14px 16px; border: 1.5px solid var(--border); border-radius: 14px; background: var(--white); font-family: 'Noto Sans KR', sans-serif; }
+.enter-btn { width: 100%; padding: 16px; font-size: 16px; font-weight: 700; background: linear-gradient(135deg,var(--accent) 0%,var(--blue-dark) 100%); color: #fff; border: none; border-radius: 14px; cursor: pointer; box-shadow: 0 6px 20px rgba(33,150,243,0.38); font-family: 'Noto Sans KR', sans-serif; }
+.enter-btn:disabled { background: #E0E0E0; color: #aaa; box-shadow: none; cursor: default; }
+.admin-link { margin-top: 20px; font-size: 12px; color: var(--text2); cursor: pointer; text-decoration: underline; }
+
+.top-bar { display: flex; align-items: center; gap: 12px; padding: 14px 0 10px; margin-bottom: 6px; }
+.back-btn { font-size: 15px; color: var(--white); cursor: pointer; background: linear-gradient(135deg,var(--accent) 0%,var(--blue-dark) 100%); border: none; border-radius: 24px; padding: 10px 22px; font-family: 'Noto Sans KR', sans-serif; font-weight: 700; box-shadow: 0 4px 12px rgba(33,150,243,0.30); }
+.top-title { font-size: 17px; font-weight: 700; color: var(--text); }
+.card { background: var(--white); border-radius: 18px; padding: 18px 16px; margin-bottom: 14px; box-shadow: var(--shadow); border: 1px solid var(--border); }
+.card-title { font-size: 12px; font-weight: 600; color: var(--text2); letter-spacing: 1px; text-transform: uppercase; margin-bottom: 12px; display: flex; justify-content: space-between; align-items: center; }
+.edit-btn { font-size: 11px; color: var(--blue); cursor: pointer; background: var(--blue-light); border: none; border-radius: 20px; padding: 3px 12px; font-family: 'Noto Sans KR', sans-serif; font-weight: 500; }
+
+.col-header { display: grid; grid-template-columns: 1fr 44px 44px 44px 36px; padding: 6px 12px; font-size: 11px; color: var(--text2); border-bottom: 1px solid var(--border); text-align: center; }
+.col-header span:first-child { text-align: left; }
+.mlist { max-height: 210px; overflow-y: auto; border: 1px solid var(--border); border-radius: 12px; }
+.mi { display: grid; grid-template-columns: 1fr 44px 44px 44px 36px; align-items: center; padding: 10px 12px; border-bottom: 1px solid var(--border); text-align: center; }
+.mi:last-child { border-bottom: none; }
+.mi.ck { background: var(--blue-light); }
+.mn { font-size: 14px; color: var(--text); text-align: left; cursor: pointer; display: flex; align-items: center; gap: 6px; }
+.mi.ck .mn { color: var(--blue-dark); font-weight: 600; }
+.gb { font-size: 10px; padding: 2px 6px; border-radius: 8px; font-weight: 600; }
+.gb.m { background: var(--blue-light); color: var(--blue-dark); }
+.gb.f { background: var(--pink-light); color: var(--pink); }
+.del-btn { color: #E24B4A; font-size: 16px; cursor: pointer; background: none; border: none; }
+.add-row { display: flex; gap: 6px; margin-top: 12px; flex-wrap: wrap; }
+.add-row input[type=text] { flex: 1; font-size: 14px; padding: 9px 12px; border: 1.5px solid var(--border); border-radius: 10px; min-width: 90px; font-family: 'Noto Sans KR', sans-serif; background: var(--gray); }
+.add-row button { padding: 9px 14px; font-size: 13px; border: 1.5px solid var(--border); border-radius: 10px; background: var(--white); cursor: pointer; font-weight: 600; font-family: 'Noto Sans KR', sans-serif; }
+.gtoggle { display: flex; border: 1.5px solid var(--border); border-radius: 10px; overflow: hidden; }
+.gtoggle button { padding: 7px 11px; font-size: 12px; border: none; cursor: pointer; background: var(--gray); color: var(--text2); font-family: 'Noto Sans KR', sans-serif; font-weight: 500; }
+.gtoggle button.am { background: var(--blue-light); color: var(--blue-dark); }
+.gtoggle button.af { background: var(--pink-light); color: var(--pink); }
+.sum-bar { display: flex; gap: 8px; background: var(--gray); border-radius: 12px; padding: 12px 14px; margin-top: 12px; }
+.si { text-align: center; flex: 1; }
+.sn { font-size: 20px; font-weight: 700; }
+.sl { font-size: 10px; color: var(--text2); margin-top: 2px; }
+.subinfo { font-size: 12px; color: var(--blue); margin-top: 8px; line-height: 1.7; font-weight: 500; }
+
+.cc-row { display: flex; align-items: center; gap: 14px; }
+.cc-row label { font-size: 14px; color: var(--text2); }
+.cc-row input[type=number] { width: 72px; font-size: 18px; text-align: center; padding: 9px; border: 1.5px solid var(--border); border-radius: 10px; font-family: 'Noto Sans KR', sans-serif; font-weight: 600; background: var(--gray); }
+
+.car-box { background: var(--white); border-radius: 16px; margin-bottom: 12px; overflow: hidden; border: 1px solid var(--border); box-shadow: 0 2px 12px rgba(33,150,243,0.07); }
+.car-box-top { background: linear-gradient(135deg,var(--accent) 0%,var(--blue-dark) 100%); padding: 14px 18px; display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.car-box-num { font-size: 13px; font-weight: 700; color: rgba(255,255,255,0.85); white-space: nowrap; }
+.card-num-wrap { flex: 1; text-align: center; }
+.card-num-label { font-size: 10px; color: rgba(255,255,255,0.7); letter-spacing: 1px; margin-bottom: 3px; }
+.card-num-input { background: rgba(255,255,255,0.18); border: 1.5px solid rgba(255,255,255,0.3); border-radius: 10px; outline: none; font-size: 15px; color: #fff; font-weight: 700; padding: 7px 12px; width: 100%; text-align: center; font-family: 'Noto Sans KR', sans-serif; }
+.card-num-input::placeholder { color: rgba(255,255,255,0.55); font-size: 13px; font-weight: 400; }
+.car-box-body { padding: 14px 16px; }
+.car-box-label { font-size: 10px; color: var(--text2); letter-spacing: 1px; text-transform: uppercase; margin-bottom: 6px; font-weight: 600; }
+.driver-sel { width: 100%; font-size: 14px; padding: 10px 12px; border: 1.5px solid var(--border); border-radius: 10px; background: var(--gray); font-family: 'Noto Sans KR', sans-serif; }
+.auto-btn { width: 100%; padding: 15px; font-size: 16px; font-weight: 700; background: linear-gradient(135deg,var(--accent) 0%,var(--blue-dark) 100%); color: #fff; border: none; border-radius: 14px; cursor: pointer; margin-top: 6px; box-shadow: 0 6px 20px rgba(33,150,243,0.30); font-family: 'Noto Sans KR', sans-serif; }
+
+/* 저장된 배차 기록 */
+.history-item { border: 1px solid var(--border); border-radius: 14px; padding: 14px 16px; margin-bottom: 10px; cursor: pointer; background: var(--white); transition: background .15s; }
+.history-item:hover { background: var(--blue-light); }
+.history-date { font-size: 14px; font-weight: 700; color: var(--text); margin-bottom: 4px; }
+.history-info { font-size: 12px; color: var(--text2); }
+.history-leader { font-size: 12px; color: var(--blue); font-weight: 600; }
+
+.result-card { background: var(--white); border-radius: 20px; margin-bottom: 16px; overflow: hidden; box-shadow: var(--shadow-card); border: 1px solid rgba(33,150,243,0.12); }
+.result-card-header { background: linear-gradient(135deg,var(--accent) 0%,var(--blue-dark) 100%); padding: 16px 18px; }
+.result-card-top { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; }
+.result-car-label { font-size: 11px; color: rgba(255,255,255,0.75); font-weight: 600; letter-spacing: 1px; }
+.result-total { background: rgba(255,255,255,0.22); border-radius: 20px; padding: 4px 12px; font-size: 12px; color: #fff; font-weight: 600; }
+.result-card-num-box { text-align: center; padding: 4px 0; }
+.result-card-num-label { display:none; }
+.result-card-num { font-size: 24px; font-weight: 700; color: #fff; }
+.result-card-body { padding: 18px 18px 16px; }
+.result-section-label { font-size: 10px; color: var(--text2); letter-spacing: 1.5px; text-transform: uppercase; margin-bottom: 10px; font-weight: 600; }
+.driver-chip { display: inline-flex; align-items: center; gap: 8px; background: var(--blue-light); border: 1.5px solid rgba(33,150,243,0.2); border-radius: 14px; padding: 10px 16px; margin-bottom: 14px; flex-wrap: wrap; }
+.driver-chip-name { font-size: 15px; font-weight: 700; color: var(--blue-dark); }
+.driver-badge { background: var(--blue); color: #fff; font-size: 10px; font-weight: 700; padding: 3px 8px; border-radius: 6px; }
+.move-btn { display: inline-flex; align-items: center; font-size: 13px; font-weight: 700; color: var(--white); background: linear-gradient(135deg,var(--accent) 0%,var(--blue-mid) 100%); border: none; border-radius: 10px; padding: 7px 14px; margin-left: 6px; cursor: pointer; font-family: 'Noto Sans KR', sans-serif; box-shadow: 0 3px 10px rgba(33,150,243,0.32); }
+.divider { height: 1px; background: var(--border); margin-bottom: 12px; }
+.passenger-chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.pchip { display: inline-flex; align-items: center; gap: 6px; border-radius: 12px; padding: 8px 14px; font-size: 13px; font-weight: 500; }
+.pchip.mc { background: var(--blue-light); color: var(--blue-dark); border: 1px solid rgba(33,150,243,0.18); }
+.pchip.fc { background: var(--pink-light); color: var(--pink); border: 1px solid rgba(153,53,86,0.15); }
+.empty-msg { font-size: 13px; color: var(--text2); font-style: italic; }
+.no-driver { display: inline-flex; align-items: center; background: #FEF3F2; border: 1.5px solid #FECACA; border-radius: 12px; padding: 9px 14px; margin-bottom: 12px; }
+.no-driver span { font-size: 13px; color: #DC2626; font-weight: 500; }
+.save-result-btn { width: 100%; padding: 14px; font-size: 15px; font-weight: 700; background: linear-gradient(135deg,#43A047 0%,#1B5E20 100%); color: #fff; border: none; border-radius: 14px; cursor: pointer; margin-top: 10px; box-shadow: 0 4px 16px rgba(67,160,71,0.30); font-family: 'Noto Sans KR', sans-serif; }
+
+.day-row { border: 1px solid var(--border); border-radius: 14px; padding: 14px; margin-bottom: 10px; background: var(--gray); }
+.drh { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; }
+.dl { font-size: 14px; font-weight: 700; color: var(--text); }
+.atb { font-size: 11px; color: var(--blue); cursor: pointer; background: var(--blue-light); border: none; border-radius: 20px; padding: 4px 12px; font-family: 'Noto Sans KR', sans-serif; font-weight: 600; }
+.tr { display: flex; gap: 8px; align-items: center; margin-bottom: 6px; flex-wrap: wrap; }
+.tr select,.tr input[type=time] { font-size: 13px; flex: 1; padding: 8px; border: 1.5px solid var(--border); border-radius: 8px; background: var(--white); font-family: 'Noto Sans KR', sans-serif; }
+.lr { display: flex; gap: 8px; align-items: center; margin-bottom: 8px; }
+.lr label { font-size: 12px; color: var(--text2); min-width: 40px; font-weight: 500; }
+.lr select { font-size: 13px; flex: 1; padding: 8px; border: 1.5px solid var(--border); border-radius: 8px; background: var(--white); font-family: 'Noto Sans KR', sans-serif; }
+.mal { max-height: 180px; overflow-y: auto; border: 1px solid var(--border); border-radius: 12px; background: var(--white); }
+.mai { display: flex; align-items: center; justify-content: space-between; padding: 10px 14px; border-bottom: 1px solid var(--border); font-size: 14px; }
+.mai:last-child { border-bottom: none; }
+.save-btn { width: 100%; padding: 15px; font-size: 15px; font-weight: 700; background: linear-gradient(135deg,var(--accent) 0%,var(--blue-dark) 100%); color: #fff; border: none; border-radius: 14px; cursor: pointer; box-shadow: 0 6px 20px rgba(33,150,243,0.28); font-family: 'Noto Sans KR', sans-serif; }
+
+.mw { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.45); align-items: center; justify-content: center; z-index: 200; }
+.mw.open { display: flex; }
+.mb { background: var(--white); border-radius: 20px; padding: 28px 24px; width: 300px; box-shadow: 0 20px 60px rgba(0,0,0,0.15); }
+.mbt { font-size: 16px; font-weight: 700; margin-bottom: 16px; color: var(--text); }
+.min { width: 100%; font-size: 18px; margin-bottom: 10px; text-align: center; letter-spacing: 6px; padding: 12px; border: 1.5px solid var(--border); border-radius: 12px; font-family: 'Noto Sans KR', sans-serif; background: var(--gray); }
+.mer { font-size: 13px; color: #DC2626; text-align: center; margin-bottom: 10px; display: none; font-weight: 500; }
+.mbb { width: 100%; padding: 13px; font-size: 15px; font-weight: 700; background: linear-gradient(135deg,var(--accent) 0%,var(--blue-dark) 100%); color: #fff; border: none; border-radius: 12px; cursor: pointer; margin-bottom: 8px; font-family: 'Noto Sans KR', sans-serif; }
+.mc2 { width: 100%; padding: 11px; font-size: 14px; color: var(--text2); background: var(--gray); border: none; border-radius: 12px; cursor: pointer; font-family: 'Noto Sans KR', sans-serif; font-weight: 500; }
+.mo { padding: 12px 14px; border-radius: 12px; cursor: pointer; font-size: 14px; color: var(--text); border: 1.5px solid var(--border); margin-bottom: 8px; font-weight: 500; background: var(--gray); }
+input[type=date] { width: 100%; font-size: 15px; padding: 10px 12px; border: 1.5px solid var(--border); border-radius: 12px; font-family: 'Noto Sans KR', sans-serif; background: var(--gray); }
+.toast { position: fixed; bottom: 30px; left: 50%; transform: translateX(-50%); background: #1B5E20; color: #fff; padding: 12px 24px; border-radius: 24px; font-size: 14px; font-weight: 600; z-index: 999; opacity: 0; transition: opacity .3s; pointer-events: none; }
+.toast.show { opacity: 1; }
+.chip-dragging { opacity: 0.4; transform: scale(0.95); }
+.drag-ghost { position: fixed; pointer-events: none; z-index: 1000; background: var(--blue); color: #fff; border-radius: 20px; padding: 8px 16px; font-size: 13px; font-weight: 700; font-family: 'Noto Sans KR', sans-serif; box-shadow: 0 8px 24px rgba(33,150,243,0.5); transform: translate(-50%,-50%); transition: none; white-space: nowrap; }
+.drop-zone { border: 2.5px dashed var(--blue) !important; background: var(--blue-light) !important; transition: all .2s; }
+.drop-zone-active { border: 2.5px solid var(--blue) !important; background: #BBDEFB !important; }
+</style>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<link rel="stylesheet" href="theme.css?v=20261203-h210">
+</head>
+<body>
+<div class="wrap">
+
+<!-- 메인 -->
+<div id="mainScreen" class="main-screen">
+  <div class="emblem-wrap">
+    <div class="emblem-ring1"></div>
+    <div class="emblem-ring2"></div>
+    <div class="emblem">
+      <svg viewBox="0 0 100 82" fill="none" width="96" height="78">
+        <text x="50" y="50"
+          font-family="Montserrat, Arial Black, sans-serif"
+          font-weight="900"
+          font-size="46"
+          fill="white"
+          text-anchor="middle"
+          letter-spacing="-2">JW</text>
+        <text x="50" y="68"
+          font-family="Montserrat, Arial Black, sans-serif"
+          font-weight="900"
+          font-size="17"
+          fill="white"
+          text-anchor="middle"
+          letter-spacing="2">.ORG</text>
+      </svg>
+    </div>
+  </div>
+  <div class="main-title" id="mainTitle">왕국전파자<br><span>배차시스템</span></div>
+  <div class="main-sub" id="mainSub">Kingdom Field Ministry</div>
+  <div class="verse-box">
+    <div class="verse-text" id="mainVerse">"진리를 전파하는 자의 발이<br>어찌 그리 아름답습니까"</div>
+  </div>
+  <div class="info-card">
+    <div class="info-label">오늘 모임</div>
+    <div class="info-val" id="todayVal">불러오는 중...</div>
+  </div>
+  <div class="leader-select-wrap">
+    <select id="leaderSel" onchange="chkL()"><option value="">— 인도자 선택 —</option></select>
+  </div>
+  <button class="enter-btn" id="enterBtn" onclick="enterApp()" disabled>입장하기</button>
+  <div class="admin-link" onclick="openAM()">관리자 페이지</div>
+</div>
+
+<!-- 배차 -->
+<div id="appScreen" class="screen">
+  <div class="top-bar">
+    <button class="back-btn" onclick="goMain()">← 홈으로</button>
+    <span class="top-title" id="appTitle">배차 관리</span>
+  </div>
+  <div class="card" style="padding:12px 16px;">
+    <div style="display:flex;align-items:center;gap:10px;">
+      <input type="date" id="dateInput" style="flex:1;font-size:15px;font-weight:600;" oninput="updateDayOfWeek()">
+      <span id="dayOfWeekBadge" style="font-size:18px;font-weight:700;color:#1565C0;background:#E8F1FC;border-radius:10px;padding:6px 14px;white-space:nowrap;"></span>
+    </div>
+  </div>
+  <div class="card">
+    <div class="card-title"><span>명단 선택</span><span style="font-size:11px;color:var(--text2);font-weight:400;">이름 눌러서 선택</span></div>
+    <!-- 파이오니아 + 전도인 2분할 -->
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;min-height:80px;">
+      <!-- 왼쪽: 정규파이오니아 -->
+      <div style="background:#F0F4FF;border-radius:10px;padding:8px;">
+        <div style="font-size:13px;font-weight:700;color:#1565C0;letter-spacing:0.5px;text-align:center;padding:6px 0 8px;border-bottom:1.5px solid rgba(21,101,192,0.2);margin-bottom:8px;">정규파이오니아 <span id="pioneerCount" style="font-size:11px;font-weight:500;color:#888;">(0)</span></div>
+        <div id="pioneerList" style="display:flex;flex-wrap:wrap;gap:5px;"></div>
+      </div>
+      <!-- 오른쪽: 전도인 -->
+      <div style="background:#F0F4FF;border-radius:10px;padding:8px;">
+        <div style="font-size:13px;font-weight:700;color:#1565C0;letter-spacing:0.5px;text-align:center;padding:6px 0 8px;border-bottom:1.5px solid rgba(21,101,192,0.2);margin-bottom:8px;">전도인 <span id="pubCount" style="font-size:11px;font-weight:500;color:#888;">(0)</span></div>
+        <div id="pubList" style="display:flex;flex-wrap:wrap;gap:5px;"></div>
+      </div>
+    </div>
+    <!-- 검색 -->
+    <input type="text" id="memberSearch" placeholder="🔍 이름 또는 초성 검색" oninput="renderM()" style="width:100%;font-size:14px;padding:9px 12px;border:1.5px solid var(--border);border-radius:10px;margin-top:12px;font-family:'Noto Sans KR',sans-serif;background:var(--gray);">
+    <div id="searchResults" style="display:none;margin-top:8px;"></div>
+    <!-- 선택 요약 -->
+    <div class="sum-bar" style="margin-top:10px;">
+      <div class="si"><div class="sn" id="cntAll">0</div><div class="sl">선택</div></div>
+      <div class="si"><div class="sn" style="color:var(--blue);" id="cntM">0</div><div class="sl">형제</div></div>
+      <div class="si"><div class="sn" style="color:var(--pink);" id="cntF">0</div><div class="sl">자매</div></div>
+      <div class="si"><div class="sn" style="color:#3B6D11;" id="cntCar">0</div><div class="sl">차량</div></div>
+    </div>
+    <div class="subinfo" id="carBar"></div>
+  </div>
+  <div class="card" style="text-align:center;padding:20px 16px;">
+    <div style="font-size:13px;font-weight:600;color:var(--text2);letter-spacing:1px;margin-bottom:10px;">🚗 운행가능한 차량 대수</div>
+    <div style="display:flex;align-items:baseline;justify-content:center;gap:8px;">
+      <span id="carCountDisplay" style="font-size:52px;font-weight:700;color:var(--blue-dark);line-height:1;">2</span>
+      <span style="font-size:22px;font-weight:500;color:var(--text2);">대</span>
+    </div>
+    <input type="hidden" id="carCount" value="2">
+  </div>
+  <div class="card">
+    <div class="card-title">차량별 배정</div>
+    <div id="carBoxes"></div>
+    <button class="auto-btn" onclick="autoDeploy()">자동 배차 시작</button>
+  </div>
+  <div id="resultSec" style="display:none;">
+    <div style="font-size:12px;font-weight:600;color:var(--text2);letter-spacing:1px;margin-bottom:12px;">배차 결과 <span style="font-weight:400;color:#aaa;">· 이동 버튼으로 조정</span></div>
+    <div id="resultBox"></div>
+    <button class="save-result-btn" onclick="saveResult()">☁ 배차 결과 저장하기</button>
+  </div>
+</div>
+
+<!-- 기록 보기 -->
+
+<!-- 관리자 -->
+<div id="adminScreen" class="screen">
+  <div class="top-bar">
+    <button class="back-btn" onclick="goMain()">← 홈으로</button>
+    <span class="top-title">관리자 페이지</span>
+  </div>
+  <div class="card">
+    <div class="card-title">요일별 모임 & 인도자</div>
+    <div id="dayRows"></div>
+    <div style="display:flex;gap:8px;margin-top:10px;">
+      <button onclick="exportScheduleExcel()" style="flex:1;padding:9px;font-size:12px;font-weight:600;background:linear-gradient(135deg,#43A047,#1B5E20);color:#fff;border:none;border-radius:10px;cursor:pointer;font-family:'Noto Sans KR',sans-serif;">📤 일정 백업</button>
+      <input type="file" id="scheduleFile" accept=".csv" style="display:none;" onchange="importScheduleExcel(this)">
+      <button onclick="document.getElementById('scheduleFile').click()" style="flex:1;padding:9px;font-size:12px;font-weight:600;background:var(--blue);color:#fff;border:none;border-radius:10px;cursor:pointer;font-family:'Noto Sans KR',sans-serif;">📥 일정 불러오기</button>
+    </div>
+  </div>
+  <div class="card">
+    <div class="card-title"><span>기본 명단</span><button class="edit-btn" onclick="togAEdit()">편집</button></div>
+    <!-- 엑셀 가져오기 & 백업 통합 -->
+    <div style="margin-bottom:12px;padding:12px;background:var(--blue-light);border-radius:12px;border:1.5px dashed var(--blue);">
+      <div style="font-size:12px;font-weight:600;color:var(--blue-dark);margin-bottom:6px;">📊 엑셀 명단 관리</div>
+      <div style="font-size:11px;color:var(--text2);margin-bottom:10px;">A열:이름 | B열:형제/자매 | C열:정규파이오니아/전도인 | D열:차량(O)</div>
+      <input type="file" id="excelFile" accept=".csv,.xlsx,.xls" style="display:none;" onchange="importExcel(this)">
+      <div style="display:flex;gap:8px;">
+        <button onclick="document.getElementById('excelFile').click()" style="flex:1;padding:9px;font-size:13px;font-weight:700;background:var(--blue);color:#fff;border:none;border-radius:10px;cursor:pointer;font-family:'Noto Sans KR',sans-serif;">📥 가져오기</button>
+        <button onclick="exportExcel()" style="flex:1;padding:9px;font-size:13px;font-weight:700;background:linear-gradient(135deg,#43A047,#1B5E20);color:#fff;border:none;border-radius:10px;cursor:pointer;font-family:'Noto Sans KR',sans-serif;">📤 백업</button>
+      </div>
+    </div>
+    <!-- 컬럼 헤더 -->
+    <div style="display:grid;grid-template-columns:1fr 36px 36px 36px 72px 36px;align-items:center;padding:6px 10px;font-size:10px;color:var(--text2);border-bottom:1px solid var(--border);text-align:center;gap:2px;">
+      <span style="text-align:left;">이름</span><span>차량</span><span style="color:#2E7D32;">파이오</span><span>전도인</span><span>형&nbsp;&nbsp;&nbsp;자</span><span id="adminDelCol" style="display:none;">삭제</span>
+    </div>
+    <div class="mal" id="adminML"></div>
+    <div class="add-row" id="adminAddRow" style="display:none;">
+      <input type="text" id="adminNewName" placeholder="이름 입력">
+      <div class="gtoggle"><button id="abtnM" onclick="setAG('M')" class="am">형제</button><button id="abtnF" onclick="setAG('F')">자매</button></div>
+      <select id="adminNewRole" style="font-size:13px;padding:7px;border:1.5px solid var(--border);border-radius:10px;background:var(--gray);font-family:'Noto Sans KR',sans-serif;">
+        <option value="pub">전도인</option>
+        <option value="pioneer">정규파이오니아</option>
+        <option value="elder">장로</option>
+      </select>
+      <button onclick="addAM()">추가</button>
+    </div>
+  </div>
+  <!-- 배차기록 조회 -->
+  <div class="card" style="margin-top:4px;">
+    <div class="card-title">배차 기록 조회</div>
+    <div style="display:flex;gap:8px;margin-bottom:10px;">
+      <button id="tabSingle" onclick="setHistTab('single')" style="flex:1;padding:8px;font-size:13px;font-weight:600;border:none;border-radius:8px;cursor:pointer;background:var(--blue);color:#fff;font-family:'Noto Sans KR',sans-serif;">단일 날짜</button>
+      <button id="tabRange" onclick="setHistTab('range')" style="flex:1;padding:8px;font-size:13px;font-weight:600;border:1.5px solid var(--border);border-radius:8px;cursor:pointer;background:var(--gray);color:var(--text2);font-family:'Noto Sans KR',sans-serif;">기간 선택</button>
+    </div>
+    <div id="singleDateWrap">
+      <input type="date" id="singleDate" style="width:100%;font-size:14px;margin-bottom:8px;">
+      <button onclick="searchSingle()" style="width:100%;padding:10px;font-size:14px;font-weight:600;background:var(--blue);color:#fff;border:none;border-radius:10px;cursor:pointer;font-family:'Noto Sans KR',sans-serif;">조회</button>
+    </div>
+    <div id="rangeDateWrap" style="display:none;">
+      <div style="display:flex;gap:8px;align-items:center;margin-bottom:8px;">
+        <input type="date" id="startDate" style="flex:1;font-size:13px;">
+        <span style="font-size:13px;color:var(--text2);">~</span>
+        <input type="date" id="endDate" style="flex:1;font-size:13px;">
+      </div>
+      <button onclick="searchRange()" style="width:100%;padding:10px;font-size:14px;font-weight:600;background:var(--blue);color:#fff;border:none;border-radius:10px;cursor:pointer;font-family:'Noto Sans KR',sans-serif;">기간 조회</button>
+    </div>
+    <div class="card" id="historyListCard" style="display:none;margin-top:10px;padding:0;box-shadow:none;border:0.5px solid var(--border);">
+      <div class="card-title" style="padding:10px 14px 0;">조회 결과</div>
+      <div id="historyList" style="padding:0 14px 10px;"></div>
+    </div>
+  </div>
+
+  <!-- 통계 -->
+  <div id="statsSection" style="display:none;">
+    <div class="card">
+      <div class="card-title">요일별 봉사 인원</div>
+      <canvas id="dayChart" height="200"></canvas>
+    </div>
+    <div class="card">
+      <div class="card-title">개인별 봉사 횟수</div>
+      <div id="personalStats" style="max-height:200px;overflow-y:auto;"></div>
+      <button onclick="exportStatsExcel()" style="width:100%;margin-top:10px;padding:10px;font-size:13px;font-weight:600;background:linear-gradient(135deg,#43A047,#1B5E20);color:#fff;border:none;border-radius:10px;cursor:pointer;font-family:'Noto Sans KR',sans-serif;">📊 통계 엑셀 백업</button>
+    </div>
+    <div class="card">
+      <div class="card-title">월별 봉사 현황</div>
+      <canvas id="monthChart" height="200"></canvas>
+    </div>
+    <div class="card">
+      <div class="card-title">주간별 봉사 현황</div>
+      <canvas id="weekChart" height="200"></canvas>
+    </div>
+  </div>
+
+  <!-- 배차기록 관리 -->
+  <div class="card" style="margin-top:4px;">
+    <div class="card-title">배차기록 관리</div>
+    <div style="display:flex;gap:8px;">
+      <button onclick="exportHistoryExcel()" style="flex:1;padding:10px;font-size:13px;font-weight:600;background:linear-gradient(135deg,#43A047,#1B5E20);color:#fff;border:none;border-radius:10px;cursor:pointer;font-family:'Noto Sans KR',sans-serif;">📊 기록 엑셀 백업</button>
+      <button onclick="clearAllHistory()" style="flex:1;padding:10px;font-size:13px;font-weight:600;background:#FCEBEB;color:#A32D2D;border:1.5px solid #F7C1C1;border-radius:10px;cursor:pointer;font-family:'Noto Sans KR',sans-serif;">🗑 기록 초기화</button>
+    </div>
+    <div style="margin-top:8px;">
+      <button onclick="clearAllData()" style="width:100%;padding:10px;font-size:13px;font-weight:600;background:#FFF3E0;color:#E65100;border:1.5px solid #FFCC80;border-radius:10px;cursor:pointer;font-family:'Noto Sans KR',sans-serif;">⚠ 전체 데이터 초기화</button>
+    </div>
+  </div>
+  <!-- 기록 상세 보기 -->
+  <div id="adminDetailBox" style="display:none;"></div>
+  <!-- 첫화면 문구 설정 -->
+  <div class="card" style="margin-top:4px;">
+    <div class="card-title">첫화면 문구 설정</div>
+    <div style="margin-bottom:10px;">
+      <label style="font-size:12px;color:var(--text2);font-weight:600;">앱 제목</label>
+      <input id="cfgTitle" type="text" placeholder="왕국전파자 배차시스템" style="width:100%;margin-top:4px;padding:9px;font-size:14px;border:1.5px solid var(--border);border-radius:10px;font-family:'Noto Sans KR',sans-serif;text-align:center;">
+    </div>
+    <div style="margin-bottom:10px;">
+      <label style="font-size:12px;color:var(--text2);font-weight:600;">부제목</label>
+      <input id="cfgSub" type="text" placeholder="Kingdom Field Ministry" style="width:100%;margin-top:4px;padding:9px;font-size:14px;border:1.5px solid var(--border);border-radius:10px;font-family:'Noto Sans KR',sans-serif;text-align:center;">
+    </div>
+    <div style="margin-bottom:10px;">
+      <label style="font-size:12px;color:var(--text2);font-weight:600;">성구 / 문구</label>
+      <textarea id="cfgVerse" rows="3" placeholder="진리를 전파하는 자의 발이 어찌 그리 아름답습니까" style="width:100%;margin-top:4px;padding:9px;font-size:14px;border:1.5px solid var(--border);border-radius:10px;font-family:'Noto Sans KR',sans-serif;resize:vertical;text-align:center;"></textarea>
+    </div>
+    <button onclick="saveScreenConfig()" style="width:100%;padding:10px;font-size:13px;font-weight:600;background:var(--blue);color:#fff;border:none;border-radius:10px;cursor:pointer;font-family:'Noto Sans KR',sans-serif;">저장</button>
+  </div>
+  <button class="save-btn" onclick="saveAdmin()">저장하기</button>
+</div>
+
+<div class="mw" id="adminModal" onclick="mbg(event,'adminModal')">
+  <div class="mb">
+    <div class="mbt">관리자 비밀번호</div>
+    <input class="min" type="password" id="pwInput" placeholder="••••••" maxlength="10" onkeydown="if(event.key==='Enter')chkPw()">
+    <div class="mer" id="pwErr">비밀번호가 틀렸어요</div>
+    <button class="mbb" onclick="chkPw()">확인</button>
+    <button class="mc2" onclick="closeM('adminModal')">취소</button>
+  </div>
+</div>
+
+<div class="mw" id="moveModal" onclick="mbg(event,'moveModal')">
+  <div class="mb">
+    <div class="mbt" id="moveTitle"></div>
+    <div id="moveOpts"></div>
+    <button class="mc2" onclick="closeM('moveModal')">취소</button>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+</div>
+
+<script>
+
+</script>
+<script src="bridge.js?v=20261203-h211b"></script>
+<script>
+var PW=null; // H209: 비밀번호 없음(속초 앱 인도자·관리자만)
+
+const DAYS=["일","월","화","수","목","금","토"];
+
+let members=[];
+let schedule={"일":[],"월":[],"화":[],"수":[],"목":[],"금":[],"토":[]};
+let att=new Set(),cars=new Set(),activeCars=new Set();
+let em=false,aem=false;
+let dc=[],mp=null,mf=null,mr=null;
+let waitingList=[];
+let addCards=[];
+let originalDrivers=new Set(); // H209: 원래 앱에서 선언이 빠져 결과 그리기 때 오류가 나던 것
+let ng='M',ag='M',cl='';
+let currentTab='all';
+const gm=n=>members.find(m=>m.name===n);
+
+// ── 초성 추출 ──
+const CHO=['ㄱ','ㄲ','ㄴ','ㄷ','ㄸ','ㄹ','ㅁ','ㅂ','ㅃ','ㅅ','ㅆ','ㅇ','ㅈ','ㅉ','ㅊ','ㅋ','ㅌ','ㅍ','ㅎ'];
+function getChosung(str){
+  return [...str].map(c=>{
+    const code=c.charCodeAt(0)-0xAC00;
+    if(code<0||code>11171) return c;
+    return CHO[Math.floor(code/28/21)];
+  }).join('');
+}
+function matchSearch(name, query){
+  if(!query) return true;
+  const q=query.trim();
+  if(!q) return true;
+  if(name.includes(q)) return true;
+  if(getChosung(name).includes(q)) return true;
+  return false;
+}
+
+// ── 탭 전환 ──
+function setTab(tab){
+  currentTab=tab;
+  ['all','elder','pioneer','pub'].forEach(t=>{
+    const btn=document.getElementById('tab-'+t);
+    if(!btn)return;
+    if(t===tab){
+      btn.style.background='var(--blue)';btn.style.color='#fff';btn.style.border='none';
+    } else {
+      btn.style.background='var(--gray)';btn.style.color='var(--text2)';btn.style.border='1.5px solid var(--border)';
+    }
+  });
+  renderM();
+}
+
+
+
+function syncCarsFromMembers(){
+  members.forEach(m=>{
+    if(m.hasCar) cars.add(m.name);
+    // activeCars는 사용자가 직접 체크할 때만 추가됨 (초기 미체크)
+  });
+}
+
+// ── Firebase에 설정 저장 ──
+function loadData(){
+  db.ref('config').on('value', snap=>{
+    const data=snap.val();
+    if(data){
+      if(data.members) members=data.members;
+      if(data.schedule) schedule=data.schedule;
+    }
+    syncCarsFromMembers();
+    initMain();
+  });
+  loadScreenConfig();
+}
+
+function saveConfig(){
+  db.ref('config').set({members, schedule});
+}
+
+// ── 토스트 메시지 ──
+function showToast(msg){
+  const t=document.getElementById('toast');
+  t.textContent=msg; t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'),2500);
+}
+
+function updateDayOfWeek(){
+  const val=document.getElementById('dateInput').value;
+  const badge=document.getElementById('dayOfWeekBadge');
+  if(!val||!badge)return;
+  const DAYS=['일','월','화','수','목','금','토'];
+  const d=new Date(val);
+  badge.textContent=DAYS[d.getDay()]+'요일';
+}
+
+function initMain(){
+  const day=DAYS[new Date().getDay()];
+  const sl=schedule[day]||[];
+  document.getElementById('todayVal').textContent=sl.length
+    ?sl.map(s=>`${day}요일 ${s.time}${s.leader?' / 인도: '+s.leader:''}`).join(' · ')
+    :'오늘 예정된 모임 없음';
+  const leaders=new Set();
+  Object.values(schedule).forEach(s=>s.forEach(x=>{if(x.leader)leaders.add(x.leader);}));
+  const sel=document.getElementById('leaderSel');
+  sel.innerHTML='<option value="">— 인도자 선택 —</option>';
+  [...leaders].forEach(l=>{const o=document.createElement('option');o.value=l;o.textContent=l;sel.appendChild(o);});
+  document.getElementById('enterBtn').disabled=true;
+}
+
+function chkL(){const v=document.getElementById('leaderSel').value;document.getElementById('enterBtn').disabled=!v;cl=v;}
+
+function enterApp(){
+  if(!cl)return;
+  document.getElementById('appTitle').textContent='배차 · '+cl+' 인도';
+  document.getElementById('dateInput').value=new Date().toISOString().split('T')[0];
+  updateDayOfWeek();
+  // 관리자에서 차량 체크된 멤버 자동 반영 (기존 체크 유지하면서 추가)
+  syncCarsFromMembers();
+  // 해당 날짜 기존 배차 있는지 확인
+  const dateKey=document.getElementById('dateInput').value.replace(/-/g,'');
+  db.ref('results/'+dateKey).once('value',snap=>{
+    if(snap.val()){
+      if(confirm('이 날짜에 저장된 배차가 있어요. 불러올까요?')){
+        loadSavedResult(dateKey); showS('appScreen'); return;
+      }
+    }
+    showS('appScreen'); renderM();
+  });
+}
+
+function goMain(){showS(null);initMain();}
+function showS(id){
+  document.getElementById('mainScreen').style.display='none';
+  ['appScreen','adminScreen'].forEach(s=>document.getElementById(s).classList.remove('active'));
+  if(id)document.getElementById(id).classList.add('active');
+  else document.getElementById('mainScreen').style.display='flex';
+}
+
+function openAM(){document.getElementById('pwInput').value='';document.getElementById('pwErr').style.display='none';document.getElementById('adminModal').classList.add('open');}
+function openAdmin(){showS('adminScreen');loadScreenConfig();loadScreenConfig();}
+function chkPw(){
+  if(document.getElementById('pwInput').value===PW){
+    closeM('adminModal');showS('adminScreen');renderAdmin();
+  } else document.getElementById('pwErr').style.display='block';
+}
+
+function renderAdmin(){renderDays();renderAML();}
+function renderDays(){
+  document.getElementById('dayRows').innerHTML=DAYS.map(day=>{
+    const sl=schedule[day]||[];
+    const sh=sl.map((s,si)=>`
+      <div class="tr">
+        <input type="time" value="${s.time}" onchange="upS('${day}',${si},'time',this.value)" style="font-size:14px;padding:6px;border:1.5px solid var(--border);border-radius:8px;">
+        <button style="font-size:12px;color:#DC2626;background:#FEF3F2;border:none;border-radius:6px;padding:4px 8px;cursor:pointer;" onclick="rmS('${day}',${si})">삭제</button>
+      </div>
+      <div class="lr"><label>인도자</label>
+        <select onchange="upS('${day}',${si},'leader',this.value)">
+          <option value="">미지정</option>
+          ${members.map(m=>`<option value="${m.name}"${s.leader===m.name?' selected':''}>${m.name}</option>`).join('')}
+        </select>
+      </div>`).join('');
+    return`<div class="day-row"><div class="drh"><span class="dl">${day}요일</span><button class="atb" onclick="addS('${day}')">+ 모임 추가</button></div>${sh||'<div style="font-size:13px;color:#aaa;padding:4px 0;">모임 없음</div>'}</div>`;
+  }).join('');
+}
+function addS(day){if(!schedule[day])schedule[day]=[];schedule[day].push({ampm:"오전",time:"10:00",leader:""});renderDays();}
+function rmS(day,i){schedule[day].splice(i,1);renderDays();}
+function upS(day,i,k,v){schedule[day][i][k]=v;}
+function renderAML(){
+  const sorted=[...members].sort((a,b)=>{
+    if(a.gender!==b.gender) return a.gender==='M'?-1:1;
+    return a.name.localeCompare(b.name,'ko');
+  });
+  document.getElementById('adminML').innerHTML=sorted.map(m=>`
+    <div style="display:grid;grid-template-columns:1fr 36px 36px 36px 72px 36px;align-items:center;padding:8px 10px;border-bottom:1px solid var(--border);gap:2px;text-align:center;">
+      <span style="font-size:13px;color:var(--text);text-align:left;font-weight:500;">
+        ${m.name}${m.role==='pioneer'?' <span style=\"font-size:9px;background:#E8F5E9;color:#2E7D32;border-radius:4px;padding:1px 4px;\">파이오</span>':''}
+      </span>
+      <input type="checkbox" style="accent-color:var(--blue);" ${m.hasCar?'checked':''} title="차량" onchange="updMember('${m.name}','hasCar',this.checked)">
+      <input type="checkbox" style="accent-color:#2E7D32;" ${m.role==='pioneer'?'checked':''} title="파이오니아" onchange="updRole('${m.name}','pioneer',this.checked)">
+      <input type="checkbox" style="accent-color:var(--blue);" ${(!m.role||m.role==='pub'||m.role==='elder')?'checked':''} title="전도인" onchange="updRole('${m.name}','pub',this.checked)">
+      <div style="display:flex;gap:3px;align-items:center;">
+        <label style="display:flex;align-items:center;gap:2px;cursor:pointer;">
+          <input type="radio" name="gender_${m.name}" value="M" ${m.gender==='M'?'checked':''} onchange="setGender('${m.name}','M')" style="accent-color:#1976D2;width:13px;height:13px;">
+          <span style="font-size:10px;color:#1976D2;font-weight:600;">형</span>
+        </label>
+        <label style="display:flex;align-items:center;gap:2px;cursor:pointer;">
+          <input type="radio" name="gender_${m.name}" value="F" ${m.gender==='F'?'checked':''} onchange="setGender('${m.name}','F')" style="accent-color:#C2185B;width:13px;height:13px;">
+          <span style="font-size:10px;color:#C2185B;font-weight:600;">자</span>
+        </label>
+      </div>
+      <button class="del-btn" style="display:${aem?'block':'none'};" onclick="delAM('${m.name}')">×</button>
+    </div>`).join('');
+}
+function updMember(name,key,val){
+  const m=members.find(x=>x.name===name);
+  if(m) m[key]=val;
+}
+function updRole(name,role,val){
+  const m=members.find(x=>x.name===name);
+  if(!m)return;
+  if(val) m.role=role;
+  else if(m.role===role) m.role='pub';
+  renderAML();
+}
+function toggleGender(name){
+  const m=members.find(x=>x.name===name);
+  if(m){ m.gender=m.gender==='M'?'F':'M'; renderAML(); }
+}
+function setGender(name,gender){
+  const m=members.find(x=>x.name===name);
+  if(m){ m.gender=gender; }
+}
+function togAEdit(){
+  aem=!aem;
+  document.querySelector('#adminScreen .edit-btn').textContent=aem?'완료':'편집';
+  document.getElementById('adminAddRow').style.display=aem?'flex':'none';
+  const dc=document.getElementById('adminDelCol');
+  if(dc) dc.style.display=aem?'':'none';
+  renderAML();
+}
+function setAG(g){ag=g;document.getElementById('abtnM').className=g==='M'?'am':'';document.getElementById('abtnF').className=g==='F'?'af':'';}
+function addAM(){
+  const i=document.getElementById('adminNewName'),n=i.value.trim();
+  if(!n||members.find(m=>m.name===n)){if(n)alert('이미 있는 이름이에요');return;}
+  const roleEl=document.getElementById('adminNewRole');
+  const role=roleEl?roleEl.value:'pub';
+  members.push({name:n,gender:ag,role,hasCar:false});
+  i.value='';renderAML();renderDays();
+}
+function delAM(n){members=members.filter(m=>m.name!==n);renderAML();renderDays();}
+function importExcel(input){
+  const file=input.files[0];
+  if(!file)return;
+  const reader=new FileReader();
+  reader.onload=function(e){
+    try{
+      const text=e.target.result;
+      // CSV 또는 탭 구분 파싱
+      const lines=text.replace(/\r/g,'').split('\n').filter(l=>l.trim());
+      const sep=lines[0].includes('\t')?'\t':',';
+      let added=0,skipped=0;
+      lines.forEach((line,idx)=>{
+        const row=line.split(sep).map(c=>c.trim().replace(/^"|"$/g,''));
+        if(idx===0&&(row[0].includes('이름')||row[0]==='name'))return;
+        const name=row[0]||'';
+        if(!name)return;
+        const gRaw=row[1]||'';
+        const gender=gRaw.includes('형')||gRaw.toLowerCase()==='m'?'M':'F';
+        const rRaw=row[2]||'';
+        const role=rRaw.includes('파이오')?'pioneer':'pub';
+        const hasCar=(row[3]||'').toUpperCase()==='O'||row[3]==='예';
+        if(members.find(m=>m.name===name)){skipped++;return;}
+        members.push({name,gender,role,hasCar});added++;
+      });
+      renderAML();renderDays();
+      showToast('✓ '+added+'명 추가됨'+(skipped?', '+skipped+'명 중복':''));
+      input.value='';
+    }catch(err){alert('파일을 읽는 중 오류가 났어요.');}
+  };
+  reader.readAsText(file,'UTF-8');
+}
+function exportExcel(){
+  // CSV 방식으로 저장 (엑셀에서 열 수 있음)
+  const rows=[['이름','성별','역할','차량']];
+  [...members].sort((a,b)=>a.name.localeCompare(b.name,'ko')).forEach(m=>{
+    const role=m.role==='pioneer'?'정규파이오니아':'전도인';
+    rows.push([m.name, m.gender==='M'?'형제':'자매', role, m.hasCar?'O':'']);
+  });
+  // BOM 추가해서 한글 깨짐 방지
+  const today=new Date().toISOString().slice(0,10);
+  dlCsv('배차명단_'+today+'.csv', rows);
+  showToast('📊 명단 파일 저장됐어요!');
+}
+
+function saveResult(){
+  const date=document.getElementById('dateInput').value;
+  const dateKey=date.replace(/-/g,'');
+  db.ref('results/'+dateKey).set({date,leader:cl,cars:dc,savedAt:new Date().toISOString()}).then(()=>{
+    showToast('☁ 배차 결과가 저장됐어요!');
+  });
+}
+function loadSavedResult(dateKey){
+  db.ref('results/'+dateKey).once('value',snap=>{
+    const data=snap.val();
+    if(!data)return;
+    dc=data.cars||[];
+    cl=data.leader||'';
+    document.getElementById('appTitle').textContent='배차 · '+cl+' 인도';
+    renderR();
+    document.getElementById('resultSec').style.display='block';
+  });
+}
+function loadHistory(){
+  db.ref('results').once('value',snap=>{
+  const data=snap.val()||{};
+  const keys=Object.keys(data).sort().reverse();
+  const list=document.getElementById('historyList');
+  const card=document.getElementById('historyListCard');
+  if(!keys.length){
+    if(card) card.style.display='block';
+    list.innerHTML='<div style="font-size:14px;color:#aaa;padding:12px;">저장된 기록이 없어요</div>';
+    return;
+  }
+  if(card) card.style.display='block';
+  list.innerHTML=keys.map(k=>{
+    const d=data[k];
+    const dateStr=k.slice(0,4)+'-'+k.slice(4,6)+'-'+k.slice(6,8);
+    const total=(d.cars||[]).reduce((s,c)=>(c.driver?1:0)+(c.passengers||[]).length+s,0);
+    return`<div class="history-item" onclick="viewHistory('${k}')">
+      <div class="history-date">${dateStr}</div>
+      <div class="history-leader">${d.leader||''} 인도</div>
+      <div class="history-info">차량 ${(d.cars||[]).length}대 · ${total}명</div>
+    </div>`;
+  }).join('');
+  });
+}
+
+let histTab='single';
+let dayChartInstance=null;
+let monthChartInstance=null;
+let weekChartInstance=null;
+
+function setHistTab(tab){
+  histTab=tab;
+  document.getElementById('singleDateWrap').style.display=tab==='single'?'block':'none';
+  document.getElementById('rangeDateWrap').style.display=tab==='range'?'block':'none';
+  document.getElementById('tabSingle').style.background=tab==='single'?'var(--blue)':'var(--gray)';
+  document.getElementById('tabSingle').style.color=tab==='single'?'#fff':'var(--text2)';
+  document.getElementById('tabSingle').style.border=tab==='single'?'none':'1.5px solid var(--border)';
+  document.getElementById('tabRange').style.background=tab==='range'?'var(--blue)':'var(--gray)';
+  document.getElementById('tabRange').style.color=tab==='range'?'#fff':'var(--text2)';
+  document.getElementById('tabRange').style.border=tab==='range'?'none':'1.5px solid var(--border)';
+  document.getElementById('historyListCard').style.display='none';
+  document.getElementById('statsSection').style.display='none';
+}
+
+function searchSingle(){
+  const date=document.getElementById('singleDate').value;
+  if(!date){alert('날짜를 선택해주세요');return;}
+  const dateKey=date.replace(/-/g,'');
+  db.ref('results/'+dateKey).once('value',snap=>{
+  const list=document.getElementById('historyList');
+  const card=document.getElementById('historyListCard');
+  card.style.display='block';
+  document.getElementById('statsSection').style.display='none';
+  const d2=snap.val();
+  if(d2){const data={};data[dateKey]=d2;
+    const d=d2;
+    const total=(d.cars||[]).reduce((s,c)=>(c.driver?1:0)+(c.passengers||[]).length+s,0);
+    list.innerHTML=`<div class="history-item" onclick="viewHistory('${dateKey}')">
+      <div class="history-date">${date}</div>
+      <div class="history-leader">${d.leader||''} 인도</div>
+      <div class="history-info">차량 ${(d.cars||[]).length}대 · ${total}명</div>
+    </div>`;
+  } else {
+    list.innerHTML='<div style="font-size:14px;color:#aaa;padding:12px;">해당 날짜의 기록이 없어요</div>';
+  }
+  });
+}
+
+function searchRange(){
+  const start=document.getElementById('startDate').value;
+  const end=document.getElementById('endDate').value;
+  if(!start||!end){alert('시작일과 종료일을 선택해주세요');return;}
+  const startKey=start.replace(/-/g,'');
+  const endKey=end.replace(/-/g,'');
+  db.ref('results').once('value',snap=>{
+  const data=snap.val()||{};
+  const keys=Object.keys(data).filter(k=>k>=startKey&&k<=endKey).sort().reverse();
+  const list=document.getElementById('historyList');
+  const card=document.getElementById('historyListCard');
+  card.style.display='block';
+
+  if(!keys.length){
+    list.innerHTML='<div style="font-size:14px;color:#aaa;padding:12px;">해당 기간의 기록이 없어요</div>';
+    document.getElementById('statsSection').style.display='none';
+    return;
+  }
+
+  list.innerHTML=keys.map(k=>{
+    const d=data[k];
+    const dateStr=k.slice(0,4)+'-'+k.slice(4,6)+'-'+k.slice(6,8);
+    const total=(d.cars||[]).reduce((s,c)=>(c.driver?1:0)+(c.passengers||[]).length+s,0);
+    return`<div class="history-item" onclick="viewHistory('${k}')">
+      <div class="history-date">${dateStr}</div>
+      <div class="history-leader">${d.leader||''} 인도</div>
+      <div class="history-info">차량 ${(d.cars||[]).length}대 · ${total}명</div>
+    </div>`;
+  }).join('');
+
+  // 통계 생성
+  showStats(keys, data);
+  });
+}
+
+function showStats(keys, data){
+  const statsSection=document.getElementById('statsSection');
+  statsSection.style.display='block';
+
+  // 요일별 집계
+  const DAYS=['일','월','화','수','목','금','토'];
+  const dayCounts=[0,0,0,0,0,0,0];
+  const personCount={};
+
+  keys.forEach(k=>{
+    const date=new Date(k.slice(0,4)+'-'+k.slice(4,6)+'-'+k.slice(6,8));
+    const dow=date.getDay();
+    const d=data[k];
+    const all_people=[];
+    (d.cars||[]).forEach(car=>{
+      if(car.driver) all_people.push(car.driver);
+      (car.passengers||[]).forEach(p=>all_people.push(p));
+    });
+    dayCounts[dow]+=all_people.length;
+    all_people.forEach(p=>{
+      personCount[p]=(personCount[p]||0)+1;
+    });
+  });
+
+  // 요일 차트
+  if(dayChartInstance) dayChartInstance.destroy();
+  const ctx=document.getElementById('dayChart').getContext('2d');
+  dayChartInstance=new Chart(ctx,{
+    type:'bar',
+    data:{
+      labels:DAYS,
+      datasets:[{
+        label:'봉사 인원',
+        data:dayCounts,
+        backgroundColor:'rgba(33,150,243,0.7)',
+        borderColor:'#1565C0',
+        borderWidth:1,
+        borderRadius:6
+      }]
+    },
+    options:{
+      responsive:true,
+      plugins:{legend:{display:false}},
+      scales:{y:{beginAtZero:true,ticks:{stepSize:1}}}
+    }
+  });
+
+  // 개인별 통계
+  const sorted=Object.entries(personCount).sort((a,b)=>b[1]-a[1]);
+  const maxCount=sorted[0]?.[1]||1;
+  document.getElementById('personalStats').innerHTML=sorted.map(([name,cnt])=>`
+    <div style="display:flex;align-items:center;gap:8px;padding:6px 0;border-bottom:1px solid var(--border);">
+      <span style="font-size:13px;font-weight:500;min-width:60px;">${name}</span>
+      <div style="flex:1;background:var(--gray);border-radius:4px;height:10px;overflow:hidden;">
+        <div style="width:${(cnt/maxCount*100).toFixed(0)}%;background:var(--blue);height:100%;border-radius:4px;"></div>
+      </div>
+      <span style="font-size:13px;font-weight:600;color:var(--blue);min-width:30px;text-align:right;">${cnt}회</span>
+    </div>`).join('');
+
+  // 월별 통계 - 파이오니아/전도인 구분
+  const monthMap={};
+  keys.forEach(k=>{
+    const d=data[k];
+    const ym=k.slice(0,6);
+    if(!monthMap[ym]) monthMap[ym]={pioneer:0,pub:0};
+    (d.cars||[]).forEach(car=>{
+      const allP=[car.driver,...(car.passengers||[])].filter(Boolean);
+      allP.forEach(p=>{
+        const mb=members.find(x=>x.name===p);
+        if(mb?.role==='pioneer') monthMap[ym].pioneer++;
+        else monthMap[ym].pub++;
+      });
+    });
+  });
+  const monthKeys=Object.keys(monthMap).sort();
+  const monthLabels=monthKeys.map(k=>k.slice(0,4)+'년 '+parseInt(k.slice(4))+'월');
+  if(monthChartInstance) monthChartInstance.destroy();
+  const mCtx=document.getElementById('monthChart')?.getContext('2d');
+  if(mCtx) monthChartInstance=new Chart(mCtx,{
+    type:'bar',
+    data:{
+      labels:monthLabels,
+      datasets:[
+        {label:'파이오니아',data:monthKeys.map(k=>monthMap[k].pioneer),backgroundColor:'rgba(21,101,192,0.7)',borderColor:'#0D47A1',borderWidth:1,borderRadius:4},
+        {label:'전도인',data:monthKeys.map(k=>monthMap[k].pub),backgroundColor:'rgba(194,24,91,0.7)',borderColor:'#880E4F',borderWidth:1,borderRadius:4}
+      ]
+    },
+    options:{responsive:true,plugins:{legend:{position:'top'}},scales:{x:{stacked:false},y:{beginAtZero:true,ticks:{stepSize:1}}}}
+  });
+
+  // 주간별 통계
+  const weekMap={};
+  keys.forEach(k=>{
+    const d=data[k];
+    const date=new Date(k.slice(0,4)+'-'+k.slice(4,6)+'-'+k.slice(6,8));
+    const jan1=new Date(date.getFullYear(),0,1);
+    const weekNum=Math.ceil(((date-jan1)/86400000+jan1.getDay()+1)/7);
+    const wk=date.getFullYear()+'년 '+weekNum+'주';
+    if(!weekMap[wk]) weekMap[wk]={pioneer:0,pub:0};
+    (d.cars||[]).forEach(car=>{
+      const allP=[car.driver,...(car.passengers||[])].filter(Boolean);
+      allP.forEach(p=>{
+        const mb=members.find(x=>x.name===p);
+        if(mb?.role==='pioneer') weekMap[wk].pioneer++;
+        else weekMap[wk].pub++;
+      });
+    });
+  });
+  const weekKeys=Object.keys(weekMap).sort();
+  if(weekChartInstance) weekChartInstance.destroy();
+  const wCtx=document.getElementById('weekChart')?.getContext('2d');
+  if(wCtx) weekChartInstance=new Chart(wCtx,{
+    type:'bar',
+    data:{
+      labels:weekKeys,
+      datasets:[
+        {label:'파이오니아',data:weekKeys.map(k=>weekMap[k].pioneer),backgroundColor:'rgba(21,101,192,0.7)',borderColor:'#0D47A1',borderWidth:1,borderRadius:4},
+        {label:'전도인',data:weekKeys.map(k=>weekMap[k].pub),backgroundColor:'rgba(194,24,91,0.7)',borderColor:'#880E4F',borderWidth:1,borderRadius:4}
+      ]
+    },
+    options:{responsive:true,plugins:{legend:{position:'top'}},scales:{x:{stacked:false},y:{beginAtZero:true,ticks:{stepSize:1}}}}
+  });
+}
+
+function exportStatsExcel(){
+  const start=document.getElementById('startDate').value;
+  const end=document.getElementById('endDate').value;
+  const startKey=(start||'').replace(/-/g,'');
+  const endKey=(end||'').replace(/-/g,'');
+  // Firebase에서 데이터 가져오기
+  db.ref('results').once('value', snap=>{
+  const data=snap.val()||{};
+  const keys=Object.keys(data).filter(k=>(!startKey||k>=startKey)&&(!endKey||k<=endKey)).sort();
+
+  const rows=[['날짜','인도자','차량수','총인원']];
+  const personDates={};
+
+  keys.forEach(k=>{
+    const d=data[k];
+    const dateStr=k.slice(0,4)+'-'+k.slice(4,6)+'-'+k.slice(6,8);
+    const total=(d.cars||[]).reduce((s,c)=>(c.driver?1:0)+(c.passengers||[]).length+s,0);
+    rows.push([dateStr,d.leader||'',(d.cars||[]).length,total]);
+    (d.cars||[]).forEach(car=>{
+      if(car.driver){personDates[car.driver]=personDates[car.driver]||[];personDates[car.driver].push(dateStr);}
+      (car.passengers||[]).forEach(p=>{personDates[p]=personDates[p]||[];personDates[p].push(dateStr);});
+    });
+  });
+
+  const rows2=[['이름','봉사횟수','봉사날짜']];
+  Object.entries(personDates).sort((a,b)=>b[1].length-a[1].length).forEach(([name,dates])=>{
+    rows2.push([name,dates.length,dates.join(', ')]);
+  });
+
+  const today=new Date().toISOString().slice(0,10);
+  // 배차기록 CSV
+  dlCsv('배차기록_'+today+'.csv', rows);
+  setTimeout(()=>{
+    // 개인별 통계 CSV
+    dlCsv('개인별통계_'+today+'.csv', rows2);
+    showToast('📊 통계 파일 2개 저장됐어요!');
+  }, 500);
+  });
+}
+
+function exportHistoryExcel(){
+  db.ref('results').once('value',snap=>{
+  const data=snap.val()||{};
+  const keys=Object.keys(data).sort();
+  if(!keys.length){showToast('저장된 기록이 없어요');return;}
+  const rows=[['날짜','인도자','차량','구역','운전자','탑승자']];
+  keys.forEach(k=>{
+    const d=data[k];
+    const dateStr=k.slice(0,4)+'-'+k.slice(4,6)+'-'+k.slice(6,8);
+    (d.cars||[]).forEach((car,i)=>{
+      rows.push([dateStr,d.leader||'',i+1,car.card||'',car.driver||'',(car.passengers||[]).join('/')]);
+    });
+  });
+  const ws=XLSX.utils.aoa_to_sheet(rows);
+  ws['!cols']=[{wch:12},{wch:10},{wch:6},{wch:14},{wch:10},{wch:30}];
+  const wb=XLSX.utils.book_new();
+  XLSX.utils.book_append_sheet(wb,'배차기록',ws);
+  const today=new Date().toISOString().slice(0,10);
+  const today2=new Date().toISOString().slice(0,10);
+  dlCsv('배차기록_'+today2+'.csv', rows);
+  showToast('📊 배차기록 저장됐어요!');
+  });
+}
+
+function clearAllHistory(){
+  if(!confirm('배차기록을 모두 삭제할까요?')) return;
+  db.ref('results').remove().then(()=>{
+    document.getElementById('historyListCard').style.display='none';
+    document.getElementById('statsSection').style.display='none';
+    showToast('배차기록이 초기화됐어요');
+  });
+}
+
+function clearAllData(){
+  if(!confirm('명단, 설정, 배차기록을 모두 삭제할까요? 이 작업은 되돌릴 수 없어요!')) return;
+  db.ref('/').remove().then(()=>{
+    members=[];schedule={"일":[],"월":[],"화":[],"수":[],"목":[],"금":[],"토":[]};
+    showToast('전체 데이터가 초기화됐어요');
+    goMain();
+  });
+}
+function viewHistory(dateKey){
+  db.ref('results/'+dateKey).once('value',snap=>{
+  const data=snap.val();
+  if(!data)return;
+  const dateStr=dateKey.slice(0,4)+'-'+dateKey.slice(4,6)+'-'+dateKey.slice(6,8);
+  document.getElementById('detailTitle').textContent=dateStr+' 배차';
+  let h='';
+  (data.cars||[]).forEach((car,i)=>{
+    const tot=(car.driver?1:0)+(car.passengers||[]).length;
+    h+=`<div class="result-card">
+      <div class="rcard-hdr" style="background:#1976D2;padding:8px 12px;">
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;">
+          <span style="font-size:11px;color:rgba(255,255,255,0.8);">차량 ${i+1}</span>
+          <span style="background:rgba(255,255,255,0.2);border-radius:20px;padding:3px 10px;font-size:11px;color:#fff;">총 ${tot}명</span>
+        </div>
+        <div style="text-align:center;font-size:20px;font-weight:700;color:#fff;">${car.card}</div>
+      </div>
+      <div class="result-card-body">
+        ${car.driver?`<div style="font-weight:600;margin-bottom:8px;">🚗 ${car.driver} (운전)</div>`:''}
+        <div style="display:flex;flex-wrap:wrap;gap:6px;">${(car.passengers||[]).map(p=>`<span style="background:var(--blue-light);color:var(--blue-dark);border-radius:8px;padding:4px 10px;font-size:13px;">${p}</span>`).join('')}</div>
+      </div>
+    </div>`;
+  });
+  const box=document.getElementById('adminDetailBox');
+  box.style.display='block';
+  box.innerHTML=`<div class="card">
+    <div class="card-title" style="display:flex;justify-content:space-between;">
+      <span>${dateStr} 배차 상세</span>
+      <button onclick="document.getElementById('adminDetailBox').style.display='none'" style="font-size:11px;padding:2px 10px;background:var(--gray);border:none;border-radius:8px;cursor:pointer;">닫기</button>
+    </div>
+    ${h}
+  </div>`;
+  box.scrollIntoView({behavior:'smooth'});
+  });
+}
+function exportScheduleExcel(){
+  const rows=[['요일','시간','인도자']];
+  Object.entries(schedule).forEach(([day,slots])=>{
+    (slots||[]).forEach(s=>{
+      rows.push([day+'요일', s.time||'', s.leader||'']);
+    });
+  });
+  const csv='\uFEFF'+rows.map(r=>r.join(',')).join('\n');
+  const blob=new Blob([csv],{type:'text/csv;charset=utf-8;'});
+  const url=URL.createObjectURL(blob);
+  const a=document.createElement('a');
+  a.href=url; a.download='모임일정_'+new Date().toISOString().slice(0,10)+'.csv';
+  a.click(); URL.revokeObjectURL(url);
+  showToast('📅 일정 파일 저장됐어요!');
+}
+function importScheduleExcel(input){
+  const file=input.files[0];
+  if(!file)return;
+  const reader=new FileReader();
+  reader.onload=function(e){
+    try{
+      const text=e.target.result;
+      const lines=text.split(/\r?\n/).filter(l=>l.trim());
+      lines.slice(1).forEach(line=>{
+        const cols=line.split(',').map(c=>c.trim());
+        const day=(cols[0]||'').replace('요일','');
+        const time=cols[1]||'';
+        const leader=cols[2]||'';
+        if(day&&schedule[day]!==undefined){
+          schedule[day]=schedule[day]||[];
+          schedule[day].push({time,leader,ampm:''});
+        }
+      });
+      renderDays();
+      showToast('📅 일정 불러왔어요!');
+    }catch(e){alert('파일을 읽는 중 오류가 났어요.');}
+  };
+  reader.readAsText(file,'UTF-8');
+  input.value='';
+}
+function saveScreenConfig(){
+  const title=document.getElementById('cfgTitle').value.trim();
+  const sub=document.getElementById('cfgSub').value.trim();
+  const verse=document.getElementById('cfgVerse').value.trim();
+  const cfg={title,sub,verse};
+  db.ref('screenConfig').set(cfg).then(()=>{
+    applyScreenConfig(cfg);
+    showToast('✓ 첫화면 문구가 저장됐어요!');
+  });
+}
+
+function applyScreenConfig(cfg){
+  if(!cfg) return;
+  const t=document.getElementById('mainTitle');
+  const s=document.getElementById('mainSub');
+  const v=document.getElementById('mainVerse');
+  if(t && cfg.title) t.innerHTML=cfg.title;
+  if(s && cfg.sub) s.textContent=cfg.sub;
+  if(v && cfg.verse) v.innerHTML=cfg.verse;
+}
+
+function loadScreenConfig(){
+  db.ref('screenConfig').once('value',snap=>{
+    const cfg=snap.val();
+    if(cfg) applyScreenConfig(cfg);
+    // 관리자 입력란에도 채우기
+    const ti=document.getElementById('cfgTitle');
+    const si=document.getElementById('cfgSub');
+    const vi=document.getElementById('cfgVerse');
+    if(ti && cfg?.title) ti.value=cfg.title;
+    if(si && cfg?.sub) si.value=cfg.sub;
+    if(vi && cfg?.verse) vi.value=cfg.verse;
+  });
+}
+
+function dlCsv(filename, rows){
+  var lines=rows.map(function(r){return r.map(function(c){return '"'+String(c).replace(/"/g,'""')+'"';}).join(',');});
+  var csv='\uFEFF'+lines.join('\r\n');
+  var blob=new Blob([csv],{type:'text/csv;charset=utf-8;'});
+  var url=URL.createObjectURL(blob);
+  var a=document.createElement('a');
+  a.href=url; a.download=filename; a.click();
+  setTimeout(function(){URL.revokeObjectURL(url);},1000);
+}
+
+function saveAdmin(){saveConfig();showToast('✓ 저장됐어요!');goMain();}
+
+
+function setG(g){ng=g;document.getElementById('btnM').className=g==='M'?'am':'';document.getElementById('btnF').className=g==='F'?'af':'';}
+function addMember(){const i=document.getElementById('newName'),n=i.value.trim();if(!n||members.find(m=>m.name===n)){if(n)alert('이미 있는 이름이에요');return;}members.push({name:n,gender:ng});i.value='';renderM();}
+function delM(n){members=members.filter(m=>m.name!==n);att.delete(n);cars.delete(n);renderM();}
+
+function renderM(){
+  const q=(document.getElementById('memberSearch')||{value:''}).value.trim();
+  const sorted=[...members].sort((a,b)=>a.name.localeCompare(b.name,'ko'));
+  const pioneers=sorted.filter(m=>m.role==='pioneer');
+  const pubs=sorted.filter(m=>m.role!=='pioneer');
+
+  // 정렬: 차있는 형제 → 차있는 자매 → 없는 형제 → 없는 자매
+  function sortGroup(list){
+    return list.sort((a,b)=>{
+      const aKey=(a.hasCar?0:2)+(a.gender==='M'?0:1);
+      const bKey=(b.hasCar?0:2)+(b.gender==='M'?0:1);
+      if(aKey!==bKey) return aKey-bKey;
+      return a.name.localeCompare(b.name,'ko');
+    });
+  }
+
+  function makeBtn(m){
+    const sel=att.has(m.name);
+    const hasCar=m.hasCar;
+    const carActive=activeCars.has(m.name);
+    let bg, border, textColor;
+    if(sel){
+      bg='#FF8F00'; border='#E65100'; textColor='#fff';
+    } else if(m.gender==='M' && hasCar){
+      bg='#1E6FD9'; border='#1558B0'; textColor='#fff';
+    } else if(m.gender==='M' && !hasCar){
+      bg='#E8F1FC'; border='#9BBDE8'; textColor='#1558B0';
+    } else if(m.gender==='F' && hasCar){
+      bg='#E0184A'; border='#B8103B'; textColor='#fff';
+    } else {
+      bg='#FDECF0'; border='#F0A0B4'; textColor='#B8103B';
+    }
+    const carIcon=hasCar?'<span style="font-size:20px;line-height:1;display:block;margin-bottom:2px;">🚗</span>':'';
+    const checkbox=hasCar?`<label style="display:flex;align-items:center;gap:4px;cursor:pointer;" onclick="event.stopPropagation()">
+      <input type="checkbox" ${carActive?'checked':''} onchange="togCarActive('${m.name}',this.checked)" style="width:16px;height:16px;accent-color:#1565C0;cursor:pointer;">
+      <span style="font-size:12px;color:#222;font-weight:600;">운전</span>
+    </label>`:'';
+    return `<div style="display:flex;flex-direction:column;align-items:center;gap:0;">
+      <button onclick="togA('${m.name}')"
+        style="width:68px;height:${hasCar?'48px':'38px'};font-size:13px;font-weight:600;
+        border-radius:10px 10px ${hasCar?'0 0':'10px 10px'};border:2px solid ${border};border-bottom:${hasCar?'none':'2px solid '+border};cursor:pointer;
+        background:${bg};color:${textColor};
+        box-shadow:none;
+        font-family:'Noto Sans KR',sans-serif;
+        display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;
+        padding:4px 2px;">
+        ${carIcon}<span style="font-size:14px;line-height:1.3;font-weight:700;letter-spacing:0.3px;text-shadow:${(hasCar&&!sel)?'0 1px 2px rgba(0,0,0,0.25)':'none'};">${m.name}</span>
+      </button>
+      ${hasCar?`<div style="width:68px;background:${carActive?'#FFF3E0':'#F5F5F5'};border:2px solid ${border};border-top:1px solid rgba(0,0,0,0.08);border-radius:0 0 10px 10px;padding:5px 0;display:flex;justify-content:center;">${checkbox}</div>`:''}
+    </div>`;
+  }
+
+  const pEl=document.getElementById('pioneerList');
+  if(pEl) pEl.innerHTML=sortGroup(pioneers).map(makeBtn).join('');
+
+  const pubEl=document.getElementById('pubList');
+  if(pubEl) pubEl.innerHTML=sortGroup(pubs).map(makeBtn).join('');
+
+  const srEl=document.getElementById('searchResults');
+  if(srEl){
+    if(q){
+      const res=sorted.filter(m=>matchSearch(m.name,q));
+      srEl.style.display='block';
+      srEl.innerHTML=res.length
+        ?'<div style="font-size:10px;color:var(--text2);margin-bottom:6px;">검색 결과</div>'+res.map(makeBtn).join('')
+        :'<div style="font-size:12px;color:#aaa;padding:6px;">검색 결과 없음</div>';
+    } else srEl.style.display='none';
+  }
+
+  // 파이오니아/전도인 카운트 업데이트
+  const pioneers_sel=members.filter(m=>m.role==='pioneer'&&att.has(m.name)).length;
+  const pubs_sel=members.filter(m=>m.role!=='pioneer'&&att.has(m.name)).length;
+  const pc=document.getElementById('pioneerCount');
+  const uc=document.getElementById('pubCount');
+  if(pc) pc.textContent='('+members.filter(m=>m.role==='pioneer').length+'명 중 '+pioneers_sel+'명 선택)';
+  if(uc) uc.textContent='('+members.filter(m=>m.role!=='pioneer').length+'명 중 '+pubs_sel+'명 선택)';
+
+  const a=[...att];
+  document.getElementById('cntAll').textContent=a.length;
+  document.getElementById('cntM').textContent=a.filter(n=>gm(n)?.gender==='M').length;
+  document.getElementById('cntF').textContent=a.filter(n=>gm(n)?.gender==='F').length;
+  const cv=[...cars].filter(n=>att.has(n));
+  document.getElementById('cntCar').textContent=cv.length;
+  document.getElementById('carBar').textContent=cv.length?'차량 보유: '+cv.join(', '):'';
+  renderCB();
+}
+
+function togCarActive(name, checked){
+  if(checked){
+    activeCars.add(name);
+    cars.add(name);
+    att.add(name); // 운전 체크하면 참석자로 자동 선택
+  } else {
+    activeCars.delete(name);
+    cars.delete(name);
+    // 참석 해제는 하지 않음 (이름 버튼으로 직접 해제)
+  }
+  // 체크된 차량 수로 carCount 업데이트 (att에 있는 것만)
+  const acv=[...activeCars].filter(n=>att.has(n));
+  const carCountEl=document.getElementById('carCount');
+  carCountEl.value=acv.length>0?acv.length:carCountEl.value||1;
+  const disp=document.getElementById('carCountDisplay');
+  if(disp) disp.textContent=carCountEl.value;
+  renderM(); // renderCB는 renderM 안에서 호출됨
+}
+
+function togA(n){
+  if(att.has(n)){
+    att.delete(n);
+    // 차량 체크는 유지 (cars는 관리자 설정 기반)
+  } else {
+    att.add(n);
+  }
+  renderM();
+}
+function togC(n){
+  if(cars.has(n)){
+    cars.delete(n);
+    const m=members.find(x=>x.name===n);
+    if(m) m.hasCar=false;
+  } else {
+    cars.add(n);
+    att.add(n);
+    const m=members.find(x=>x.name===n);
+    if(m) m.hasCar=true;
+  }
+  renderM();
+}
+
+function fmtCard(raw){
+  if(!raw||!raw.trim()) return '';
+  const t=raw.trim();
+  // 순수 숫자: '12' → '12번 구역'
+  if(/^\d+$/.test(t)) return t+'번 구역';
+  // 숫자-숫자: '1-9' → '1-9번 구역'
+  if(/^\d+[-~]\d+$/.test(t)) return t+'번 구역';
+  // 그 외 자유 입력 그대로
+  return t;
+}
+
+function renderCB(){
+  const n=parseInt(document.getElementById('carCount').value)||1;
+  const a=[...att],cv=[...cars].filter(n=>att.has(n));
+  let h='';
+  for(let i=0;i<n;i++){
+    const def=cv[i]||'';
+    const opts=a.map(m=>`<option value="${m}"${m===def?' selected':''}>${m}</option>`).join('');
+    h+=`<div class="car-box">
+      <div class="car-box-top">
+        <span class="car-box-num">차량 ${i+1}</span>
+        <div class="card-num-wrap">
+          <div class="card-num-label">봉사 구역 번호</div>
+          <input class="card-num-input" type="text" inputmode="text" placeholder="예) 12 또는 1-9" id="card_${i}">
+        </div>
+      </div>
+      <div class="car-box-body">
+        <div class="car-box-label">운전자</div>
+        <select class="driver-sel" id="driver_${i}"><option value="">— 운전자 선택 —</option>${opts}</select>
+      </div>
+    </div>`;
+  }
+  document.getElementById('carBoxes').innerHTML=h;
+  document.getElementById('resultSec').style.display='none';
+}
+function adjustCar(delta){
+  const el=document.getElementById('carCount');
+  const display=document.getElementById('carCountDisplay');
+  let val=parseInt(el.value)||1;
+  val=Math.max(1,Math.min(10,val+delta));
+  el.value=val;
+  if(display) display.textContent=val;
+  renderCB();
+}
+document.getElementById('carCount').addEventListener('input',renderCB);
+
+function autoDeploy(){
+  const a=[...att];
+  if(!a.length){alert('먼저 참석자를 선택해주세요');return;}
+  addCards=[];
+
+  const activeDrivers=[...activeCars].filter(n=>att.has(n));
+
+  if(activeDrivers.length===0){
+    dc=[];
+    for(let i=0;i<a.length;i+=4){
+      const team=a.slice(i,i+4);
+      const raw=document.getElementById('card_'+dc.length)?.value||'';
+      const card=raw?fmtCard(raw):'봉사구역 '+(dc.length+1)+'번 구역';
+      dc.push({driver:'',card,passengers:team});
+    }
+    waitingList=[];
+  } else {
+    const carCount=activeDrivers.length;
+    let cds=[];
+    for(let i=0;i<carCount;i++){
+      const raw=document.getElementById('card_'+i)?.value||'';
+      cds.push(raw?fmtCard(raw):'봉사구역 '+(i+1)+'번 구역');
+    }
+    dc=activeDrivers.map((d,i)=>({driver:d,card:cds[i],passengers:[]}));
+
+    const nd=a.filter(m=>!activeDrivers.includes(m));
+    const malePax=[...nd.filter(p=>gm(p)?.gender==='M')];
+    const femalePax=[...nd.filter(p=>gm(p)?.gender==='F')];
+    // dc의 인덱스 기반으로 성별 분리 (참조 유지)
+    const maleIdxs=dc.map((c,i)=>i).filter(i=>gm(dc[i].driver)?.gender==='M');
+    const femaleIdxs=dc.map((c,i)=>i).filter(i=>gm(dc[i].driver)?.gender==='F');
+
+    function assignGroup(passengers, carIdxs){
+      if(!carIdxs.length) return [...passengers];
+      const count=carIdxs.length;
+      // 탑승자 슬롯: 기본 3명(운전자 포함 4인)
+      // 남는 인원이 있어도 절대 3 초과 안함 → 남으면 대기카드로
+      const slots=carIdxs.map(()=>3);
+      const queue=[...passengers];
+      carIdxs.forEach((ci,i)=>{
+        while(queue.length && dc[ci].passengers.length<slots[i])
+          dc[ci].passengers.push(queue.shift());
+      });
+      return queue; // 남은 인원은 대기카드로
+    }
+
+    const leftM=assignGroup(malePax, maleIdxs);
+    const leftF=assignGroup(femalePax, femaleIdxs);
+    waitingList=[...leftM,...leftF];
+  }
+
+  originalDrivers=new Set(dc.map(c=>c.driver).filter(Boolean));
+  renderR();
+}
+
+function pSt2(name){const m=gm(name);return m?.gender==='M'?'background:#E8F1FC;color:#1558B0;border:1.5px solid #9BBDE8;':'background:#FDECF0;color:#B8103B;border:1.5px solid #F0A0B4;';}
+function wSt(name){const m=gm(name);return m?.gender==='M'?'background:#E8F1FC;color:#1558B0;border:1.5px solid #9BBDE8;':'background:#FDECF0;color:#B8103B;border:1.5px solid #F0A0B4;';}
+function renderR(){
+  let h='';
+  dc.forEach((car,i)=>{
+    const tot=(car.driver?1:0)+car.passengers.length;
+
+    // 성별 색상 함수
+    function drvStyle(name){
+      const m=gm(name);
+      return m?.gender==='M'
+        ?'background:#1E6FD9;color:#fff;border:1.5px solid #1558B0;'
+        :'background:#E0184A;color:#fff;border:1.5px solid #B8103B;';
+    }
+    function paxStyle(name){
+      const m=gm(name);
+      return m?.gender==='M'
+        ?'background:#E8F1FC;color:#1558B0;border:1.5px solid #9BBDE8;'
+        :'background:#FDECF0;color:#B8103B;border:1.5px solid #F0A0B4;';
+    }
+
+    const dHtml=car.driver
+      ?`<div class="driver-chip draggable-chip" data-person="${car.driver}" data-from="${i}" data-role="driver"
+          style="cursor:grab;user-select:none;display:inline-flex;align-items:center;gap:8px;
+          border-radius:14px;padding:10px 14px;margin-bottom:12px;${drvStyle(car.driver)}">
+          <span class="driver-chip-name" style="font-size:15px;font-weight:700;color:inherit;">${car.driver}</span>
+          <span style="background:rgba(255,255,255,0.3);color:inherit;font-size:10px;font-weight:700;padding:2px 7px;border-radius:6px;">운전</span>
+          <button class="move-btn" onclick="openMov('${car.driver}',${i},'driver')">↕</button>
+        </div>`
+      :`<div class="no-driver drop-driver-zone" data-car="${i}"
+          style="border:2px dashed #ccc;border-radius:12px;padding:9px 14px;margin-bottom:12px;font-size:13px;color:#aaa;cursor:pointer;"
+          onclick="setDriverFrom(${i})">
+          + 운전자 지정
+        </div>`;
+
+    const pH=car.passengers.length
+      ?car.passengers.map(p=>`<div class="pchip draggable-chip" data-person="${p}" data-from="${i}" data-role="passenger"
+          style="cursor:grab;user-select:none;display:inline-flex;align-items:center;gap:4px;
+          border-radius:12px;padding:7px 12px;font-size:13px;font-weight:600;${paxStyle(p)}">
+          ${p}
+          <button class="move-btn" onclick="openMov('${p}',${i},'passenger')">↕</button>
+          ${originalDrivers.has(p)?`<button style="font-size:13px;padding:3px 7px;background:rgba(255,255,255,0.4);color:inherit;border:1px solid rgba(255,255,255,0.5);border-radius:8px;cursor:pointer;margin-left:2px;" onclick="setAsDriver('${p}',${i})">🚗</button>`:''}
+        </div>`).join('')
+      :`<span class="empty-msg">탑승자 없음</span>`;
+
+    h+=`<div class="result-card drop-target" data-car="${i}">
+      <div class="rcard-hdr" style="background:#1976D2;padding:8px 12px;">
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;">
+          <span style="font-size:11px;color:rgba(255,255,255,0.8);font-weight:600;">차량 ${i+1}</span>
+          <span style="background:rgba(255,255,255,0.2);border-radius:20px;padding:3px 10px;font-size:11px;color:#fff;font-weight:600;">총 ${tot}명</span>
+        </div>
+        <div style="text-align:center;">
+          <div style="font-size:9px;color:rgba(255,255,255,0.6);letter-spacing:1.5px;text-transform:uppercase;margin-bottom:3px;">봉사 구역</div>
+          <div id="cardnum_${i}" style="font-size:20px;font-weight:700;color:#fff;cursor:pointer;" onclick="editCardNumInline(${i})">
+            ${car.card} <span style="font-size:13px;opacity:0.7;">✎</span>
+          </div>
+        </div>
+      </div>
+      <div class="result-card-body">
+        <div style="font-size:10px;color:var(--text2);letter-spacing:1.2px;text-transform:uppercase;margin-bottom:8px;font-weight:600;">운전자</div>
+        ${dHtml}
+        <div style="height:0.5px;background:var(--border);margin-bottom:10px;"></div>
+        <div style="font-size:10px;color:var(--text2);letter-spacing:1.2px;text-transform:uppercase;margin-bottom:8px;font-weight:600;">탑승자</div>
+        <div style="display:flex;flex-wrap:wrap;gap:7px;">${pH}</div>
+      </div>
+    </div>`;
+  });
+  // 추가 구역카드
+  addCards.forEach((card,i)=>{
+    const idx=dc.length+i;
+    const pH2=card.passengers.length
+      ?card.passengers.map(p=>`<div class="pchip draggable-chip" data-person="${p}" data-from="${idx}" data-role="addcard"
+          style="cursor:grab;user-select:none;display:inline-flex;align-items:center;gap:4px;
+          border-radius:12px;padding:7px 12px;font-size:13px;font-weight:600;${pSt2(p)}">
+          ${p}<button class="move-btn" onclick="openMov('${p}',${idx},'addcard')">↕</button>
+        </div>`).join('')
+      :`<span class="empty-msg">대기 카드에서 드래그해서 배정</span>`;
+    h+=`<div class="result-card drop-target" data-car="${idx}" style="border:2px dashed #81C784;">
+      <div class="rcard-hdr" style="background:#2E7D32;padding:13px 16px;">
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;">
+          <span style="font-size:11px;color:rgba(255,255,255,0.8);font-weight:600;">추가카드 ${i+1}</span>
+          <span style="background:rgba(255,255,255,0.2);border-radius:20px;padding:3px 10px;font-size:11px;color:#fff;">${card.passengers.length}명</span>
+        </div>
+        <div style="text-align:center;">
+
+          <div id="cardnum_${idx}" style="font-size:20px;font-weight:700;color:#fff;cursor:pointer;" onclick="editCardNumInline(${idx})">${card.card} <span style="font-size:13px;opacity:0.7;">✎</span></div>
+        </div>
+      </div>
+      <div class="result-card-body">
+        <div style="font-size:10px;color:var(--text2);letter-spacing:1.2px;text-transform:uppercase;margin-bottom:8px;font-weight:600;">탑승자</div>
+        <div style="display:flex;flex-wrap:wrap;gap:7px;">${pH2}</div>
+        <button onclick="removeAddCard(${i})" style="width:100%;margin-top:10px;padding:6px;font-size:11px;color:#A32D2D;background:#FCEBEB;border:none;border-radius:8px;cursor:pointer;">카드 삭제</button>
+      </div>
+    </div>`;
+  });
+
+  // 대기 인원 카드
+  if(waitingList.length>0){
+    const wHTML=waitingList.map(p=>`<div class="pchip draggable-chip" data-person="${p}" data-from="w" data-role="waiting"
+      style="cursor:grab;user-select:none;display:inline-flex;align-items:center;gap:4px;
+      border-radius:12px;padding:7px 12px;font-size:13px;font-weight:600;${wSt(p)}">
+      ${p}<button class="move-btn" onclick="openMov('${p}','w','waiting')">↕</button>
+    </div>`).join('');
+    h+=`<div class="result-card drop-target" data-car="w" style="border:2px solid #FF9800;">
+      <div class="rcard-hdr" style="background:#E65100;padding:13px 16px;">
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:6px;">
+          <span style="font-size:12px;color:#fff;font-weight:700;">⚠ 대기 인원</span>
+          <span style="background:rgba(255,255,255,0.2);border-radius:20px;padding:3px 10px;font-size:11px;color:#fff;">${waitingList.length}명</span>
+        </div>
+        <div style="font-size:11px;color:rgba(255,255,255,0.8);">구역카드 추가 후 배정해주세요</div>
+      </div>
+      <div class="result-card-body">
+        <div style="display:flex;flex-wrap:wrap;gap:7px;">${wHTML}</div>
+        <button onclick="addExtraCard()" style="width:100%;margin-top:12px;padding:9px;font-size:13px;font-weight:600;background:#E8F5E9;color:#2E7D32;border:1.5px dashed #81C784;border-radius:10px;cursor:pointer;">+ 구역카드 추가</button>
+      </div>
+    </div>`;
+  }
+
+  document.getElementById('resultBox').innerHTML=h;
+  document.getElementById('resultSec').style.display='block';
+  initDrag();
+}
+
+function addExtraCard(){
+  addCards.push({card:'추가구역 '+(addCards.length+1)+'번 구역',passengers:[]});
+  renderR();
+}
+function removeAddCard(i){
+  waitingList.push(...addCards[i].passengers);
+  addCards.splice(i,1);
+  renderR();
+}
+
+function initDrag(){
+  document.querySelectorAll('.draggable-chip').forEach(chip=>{
+    chip.addEventListener('mousedown', onDragStart);
+    chip.addEventListener('touchstart', onDragStart, {passive:false});
+  });
+}
+
+function onDragStart(e){
+  if(e.target.classList.contains('move-btn')) return;
+  const chip = e.currentTarget;
+  dragData = {
+    person: chip.dataset.person,
+    from: parseInt(chip.dataset.from),
+    role: chip.dataset.role,
+    chip: chip
+  };
+
+  const touch = e.touches ? e.touches[0] : e;
+  let moved = false;
+
+  // 고스트 생성
+  ghostEl = document.createElement('div');
+  ghostEl.className = 'drag-ghost';
+  ghostEl.textContent = dragData.person;
+  ghostEl.style.left = touch.clientX + 'px';
+  ghostEl.style.top = touch.clientY + 'px';
+  document.body.appendChild(ghostEl);
+
+  function onMove(ev){
+    const t = ev.touches ? ev.touches[0] : ev;
+    moved = true;
+    ghostEl.style.left = t.clientX + 'px';
+    ghostEl.style.top = t.clientY + 'px';
+    chip.style.opacity = '0.35';
+
+    document.querySelectorAll('.drop-target').forEach(el=>{
+      const r = el.getBoundingClientRect();
+      if(t.clientX>=r.left && t.clientX<=r.right && t.clientY>=r.top && t.clientY<=r.bottom){
+        el.style.outline = '3px solid var(--blue)';
+        el.style.background = '#BBDEFB';
+      } else {
+        el.style.outline = '';
+        el.style.background = '';
+      }
+    });
+    if(ev.cancelable) ev.preventDefault();
+  }
+
+  function onEnd(ev){
+    document.removeEventListener('mousemove', onMove);
+    document.removeEventListener('mouseup', onEnd);
+    document.removeEventListener('touchmove', onMove);
+    document.removeEventListener('touchend', onEnd);
+
+    if(ghostEl){ ghostEl.remove(); ghostEl=null; }
+    chip.style.opacity = '';
+    document.querySelectorAll('.drop-target').forEach(el=>{
+      el.style.outline=''; el.style.background='';
+    });
+
+    if(!moved || !dragData) return;
+
+    const t2 = ev.changedTouches ? ev.changedTouches[0] : ev;
+    let toCar = null;
+    document.querySelectorAll('.drop-target').forEach(el=>{
+      const r = el.getBoundingClientRect();
+      if(t2.clientX>=r.left && t2.clientX<=r.right && t2.clientY>=r.top && t2.clientY<=r.bottom){
+        toCar = parseInt(el.dataset.car);
+      }
+    });
+
+    if(toCar !== null && String(toCar) !== String(dragData.from)){
+      const person=dragData.person;
+      const from=dragData.from;
+      const role=dragData.role;
+
+      // 출발지에서 제거
+      if(role==='driver') dc[parseInt(from)].driver='';
+      else if(role==='waiting') waitingList=waitingList.filter(p=>p!==person);
+      else if(role==='addcard'){
+        const ai=parseInt(from)-dc.length;
+        if(addCards[ai]) addCards[ai].passengers=addCards[ai].passengers.filter(p=>p!==person);
+      } else dc[parseInt(from)].passengers=dc[parseInt(from)].passengers.filter(p=>p!==person);
+
+      // 도착지에 추가
+      if(String(toCar)==='w'){
+        waitingList.push(person);
+        showToast(person+' 대기로 이동');
+      } else {
+        const toI=parseInt(toCar);
+        if(toI>=dc.length){
+          const ai=toI-dc.length;
+          if(addCards[ai]){ addCards[ai].passengers.push(person); showToast(person+' 추가카드로 이동!'); }
+        } else {
+          if(!dc[toI].driver && role==='driver'){
+            dc[toI].driver=person; showToast(person+' 운전자로 🚗');
+          } else {
+            dc[toI].passengers.push(person); showToast(person+' 이동됐어요!');
+          }
+        }
+      }
+      renderR();
+    }
+    dragData = null;
+  }
+
+  document.addEventListener('mousemove', onMove);
+  document.addEventListener('mouseup', onEnd);
+  document.addEventListener('touchmove', onMove, {passive:false});
+  document.addEventListener('touchend', onEnd);
+
+  if(e.cancelable) e.preventDefault();
+}
+
+function startDrag(){}
+function dropOn(){}
+
+function removePerson(p,fi,role){
+  if(role==='driver') dc[parseInt(fi)].driver='';
+  else if(role==='waiting') waitingList=waitingList.filter(x=>x!==p);
+  else if(role==='addcard'){const ai=parseInt(fi)-dc.length;if(addCards[ai])addCards[ai].passengers=addCards[ai].passengers.filter(x=>x!==p);}
+  else dc[parseInt(fi)].passengers=dc[parseInt(fi)].passengers.filter(x=>x!==p);
+}
+function openMov(p,fi,role){
+  mp=p;mf=fi;mr=role;
+  document.getElementById('moveTitle').textContent=p+' → 이동할 위치 선택';
+  let opts=dc.map((car,ii)=>{
+    if(String(ii)===String(fi))return'';
+    return`<div class="mo" onclick="movP(${ii})">${car.card} · ${car.driver||'운전자 없음'}</div>`;
+  }).join('');
+  dc.forEach((car,ii)=>{
+    if(String(ii)===String(fi)||car.driver)return;
+    opts+=`<div class="mo" style="color:#2E7D32;" onclick="movAsDriver('${p}','${fi}','${role}',${ii})">${car.card} → 운전자로 🚗</div>`;
+  });
+  addCards.forEach((card,i)=>{
+    opts+=`<div class="mo" style="color:#2E7D32;" onclick="movToAdd('${p}','${fi}','${role}',${i})">${card.card} (추가카드)</div>`;
+  });
+  if(String(fi)!=='w')
+    opts+=`<div class="mo" style="color:#E65100;" onclick="movToWaiting('${p}','${fi}','${role}')">⚠ 대기 카드로 이동</div>`;
+  document.getElementById('moveOpts').innerHTML=opts;
+  document.getElementById('moveModal').classList.add('open');
+}
+function movP(ti){
+  removePerson(mp,mf,mr);
+  dc[ti].passengers.push(mp);
+  closeM('moveModal');renderR();
+}
+function movAsDriver(person,fromCar,role,toCar){
+  removePerson(person,fromCar,role);
+  dc[toCar].driver=person;
+  closeM('moveModal');renderR();showToast(person+' 운전자로 🚗');
+}
+function movToWaiting(p,fi,role){
+  removePerson(p,fi,role);
+  waitingList.push(p);
+  closeM('moveModal');renderR();showToast(p+' 대기로 이동');
+}
+function movToAdd(p,fi,role,i){
+  removePerson(p,fi,role);
+  addCards[i].passengers.push(p);
+  closeM('moveModal');renderR();showToast(p+' 추가카드로 이동');
+}
+function setAsDriver(person,carIdx){
+  // 탑승자를 해당 차량 운전자로 지정
+  if(dc[carIdx].driver){
+    // 기존 운전자는 탑승자로
+    dc[carIdx].passengers.unshift(dc[carIdx].driver);
+  }
+  dc[carIdx].passengers=dc[carIdx].passengers.filter(p=>p!==person);
+  dc[carIdx].driver=person;
+  renderR();
+  showToast(person+' 운전자로 지정됐어요!');
+}
+function setDriverFrom(carIdx){
+  // 탑승자 중에서 운전자 선택
+  if(dc[carIdx].passengers.length===0){showToast('탑승자가 없어요');return;}
+  document.getElementById('moveTitle').textContent='운전자로 지정할 사람 선택';
+  document.getElementById('moveOpts').innerHTML=dc[carIdx].passengers.map(p=>
+    `<div class="mo" onclick="setAsDriverConfirm('${p}',${carIdx})">${p}</div>`
+  ).join('');
+  document.getElementById('moveModal').classList.add('open');
+}
+function setAsDriverConfirm(person,carIdx){
+  closeM('moveModal');
+  setAsDriver(person,carIdx);
+}
+function editCardNum(carIdx){
+  editCardNumInline(carIdx);
+}
+function editCardNumInline(carIdx){
+  const isAdd=carIdx>=dc.length;
+  const cardData=isAdd?addCards[carIdx-dc.length]:dc[carIdx];
+  if(!cardData){return;}
+  const cur=cardData.card||'';
+  // 기존 카드명에서 입력값 추출 (숫자, -, ~ 포함)
+  const numMatch=cur.match(/([\d][\d\-~]*)/);
+  const num=numMatch?numMatch[1]:cur;
+  const el=document.getElementById('cardnum_'+carIdx);
+  if(!el)return;
+  // 인라인 입력창으로 교체
+  el.innerHTML=`<div style="display:flex;align-items:center;gap:6px;justify-content:center;">
+    <input id="cnedit_${carIdx}" type="text" inputmode="text"
+      value="${num}"
+      style="width:70px;font-size:18px;font-weight:700;text-align:center;background:rgba(255,255,255,0.25);border:2px solid #fff;border-radius:8px;color:#fff;padding:4px 8px;font-family:'Noto Sans KR',sans-serif;"
+      onkeydown="if(event.key==='Enter')saveCardNum(${carIdx})"
+      onclick="event.stopPropagation()">
+    <button onmousedown="event.preventDefault();event.stopPropagation();saveCardNum(${carIdx})" ontouchend="event.preventDefault();event.stopPropagation();saveCardNum(${carIdx})" style="font-size:12px;font-weight:700;padding:5px 10px;background:#fff;color:var(--blue-dark);border:none;border-radius:8px;cursor:pointer;">확인</button>
+    <button onmousedown="event.preventDefault();event.stopPropagation();cancelCardNum(${carIdx})" ontouchend="event.preventDefault();event.stopPropagation();cancelCardNum(${carIdx})" style="font-size:12px;padding:5px 10px;background:rgba(255,255,255,0.2);color:#fff;border:1px solid rgba(255,255,255,0.5);border-radius:8px;cursor:pointer;">취소</button>
+  </div>`;
+  setTimeout(()=>{
+    const inp=document.getElementById('cnedit_'+carIdx);
+    if(inp){inp.focus();inp.select();}
+  },50);
+}
+function saveCardNum(carIdx){
+  const inp=document.getElementById('cnedit_'+carIdx);
+  if(!inp)return;
+  const val=inp.value.trim();
+  const n=parseInt(val);
+  const newCard=val?fmtCard(val):'';
+  if(carIdx>=dc.length){const ai=carIdx-dc.length;if(addCards[ai])addCards[ai].card=newCard||addCards[ai].card;}
+  else dc[carIdx].card=newCard||dc[carIdx].card;
+  renderR();
+}
+function cancelCardNum(carIdx){
+  renderR();
+}
+
+
+function closeM(id){document.getElementById(id).classList.remove('open');}
+function mbg(e,id){if(e.target===e.currentTarget)closeM(id);}
+
+// 기록 보기 버튼을 메인에 추가
+
+
+// ── 시작 ── (H209: 속초 앱 안에서)
+bcStart();
+</script>
+</body>
+</html>
