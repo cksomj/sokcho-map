@@ -9151,7 +9151,7 @@ function s12CurveH206(){const P=[[0,0],[186,80],[211,120],[227,160],[241,215],[2
    인도자·관리자: ☰ [🚗 배차] → 앱 안 전체 화면(배차 화면 바로, 인도자 = 로그인한 사람)
    관리자: 관리자 페이지 맨 아래 [🚗 배차관리] (원형 버튼 맨 끝)
    자료는 속초 앱 서버(baechar_*_v1), 명단은 속초 앱 전도인·인도자 */
-const BAECHAR_VER_H209='20261204-h217c';
+const BAECHAR_VER_H209='20261204-h218b';
 function canBaecharH209(){return S.role==='admin'||S.role==='leader';}
 function openBaecharH209(){
   if(!canBaecharH209()){toast('배차는 인도자·관리자만 열 수 있습니다.');return;}

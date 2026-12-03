@@ -161,3 +161,12 @@ input[type=date],input[type=time],input[type=text],select{border:1.5px solid var
 .bc-nm{padding-right:24px!important;}
 .bc-del{position:absolute;right:3px;top:50%;transform:translateY(-50%);width:20px;height:20px;border-radius:50%;border:none;background:#E5E8EB;color:#6B7684;font-size:10px;font-weight:900;line-height:1;display:flex;align-items:center;justify-content:center;padding:0;cursor:pointer;z-index:1;}
 .bc-nm.editing~.bc-del{display:none;}
+
+/* H218: 기본 명단 머리 고정 */
+.bc-sticky-card{overflow:visible!important;}
+.bc-st-title,.bc-st-top,.bc-st-mh{position:sticky!important;z-index:6;background:#fff!important;}
+.bc-st-title{margin:0!important;padding:10px 0 6px!important;}
+.bc-st-top{margin:0!important;padding:4px 0 6px!important;}
+.bc-st-mh{box-shadow:0 2px 4px rgba(0,27,55,.06);}
+/* H218b: 명단 상자가 자체 스크롤 상자가 되지 않게(그래야 총 인원·머리줄이 화면 위에 붙음) */
+#adminML.bc-ml,.bc-ml{overflow:visible!important;max-height:none!important;}

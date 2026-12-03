@@ -341,3 +341,19 @@ window.bcRenameSaveSetupH216=function(){
   const a0=window.bcAttrH215;
   window.bcAttrH215=function(name,key,val){const r=window.bcCommitEditH216();let nm=(r&&r.old===name)?r.nn:name;const L=window.__bcLastRenameH216;if(!members.some(m=>m.name===nm)&&L&&L.old===nm)nm=L.nn;return a0(nm,key,val);};
 };
+
+/* ===== H218: 기본 명단을 넘겨도 제목·총 인원·머리줄은 위에 붙어 있게 ===== */
+window.bcStickyHeadH218=function(){
+  const ml=document.getElementById('adminML');if(!ml)return;
+  const card=ml.closest('.card');const t=card&&card.querySelector('.card-title');
+  const top=ml.querySelector('.bc-mtop'),mh=ml.querySelector('.bc-mh');if(!t||!top||!mh)return;
+  card.classList.add('bc-sticky-card');t.classList.add('bc-st-title');top.classList.add('bc-st-top');mh.classList.add('bc-st-mh');
+  const h1=t.offsetHeight,h2=top.offsetHeight;
+  t.style.top='0px';top.style.top=h1+'px';mh.style.top=(h1+h2)+'px';
+};
+(function(){const tryHook=()=>{if(!window.BC||window.BC.MODE!=='admin')return;
+  const ra=window.renderAML;if(typeof ra!=='function'||ra.__h218)return;
+  const w=function(){const r=ra.apply(this,arguments);try{bcStickyHeadH218();}catch(e){}return r;};w.__h218=1;window.renderAML=w;try{bcStickyHeadH218();}catch(e){}};
+  // 다른 단계가 renderAML을 바꾼 뒤에도 붙도록 잠시 몇 번 확인
+  let n=0;const iv=setInterval(()=>{tryHook();if(++n>20)clearInterval(iv);},250);
+  window.addEventListener('resize',()=>{try{bcStickyHeadH218();}catch(e){}});})();
