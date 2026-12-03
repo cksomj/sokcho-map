@@ -99,3 +99,20 @@ input[type=date],input[type=time],input[type=text],select{border:1.5px solid var
 .st-progress .bc-cp-st{background:#FFF1E6;color:#C2410C;}
 .st-done .bc-cp-st{background:#FFF4CC;color:#8A6100;}
 .card-num-input{cursor:pointer;}
+
+/* H214: 배차관리 "배차 화면 명단" 칸 */
+.bc-note{font-size:12px;color:#6B7684;line-height:1.5;margin:-4px 0 10px;}
+.bc-rgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
+.bc-rcol{background:#F9FAFB;border-radius:14px;padding:10px;}
+.bc-rhead{font-size:13px;font-weight:800;color:#1B64DA;margin-bottom:8px;text-align:center;}
+.bc-rhead span{color:#8B95A1;font-weight:700;}
+.bc-rchips{display:flex;flex-wrap:wrap;gap:6px;}
+.bc-rchip{display:inline-flex;align-items:center;gap:4px;background:#E8F3FF;color:#1B64DA;border-radius:999px;padding:5px 5px 5px 10px;font-size:13px;font-weight:800;}
+.bc-rchip.f{background:#FFF0F6;color:#C2255C;}
+.bc-rx{width:20px;height:20px;border-radius:50%;border:none;background:rgba(0,0,0,.12);color:inherit;font-size:10px;font-weight:900;line-height:1;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;padding:0;}
+/* H214b: 좁은 화면에서도 이름 한 줄, 제목 아래로 추가 버튼 */
+.bc-rchip{white-space:nowrap;}
+#bc-roster-card .card-title{flex-wrap:wrap;gap:8px;}
+#bc-roster-card .card-title>span:first-child{white-space:nowrap;}
+#bc-roster-card .bc-addbox{flex:1 1 auto;justify-content:flex-start;}
+@media (max-width:380px){.bc-rgrid{grid-template-columns:1fr;}}

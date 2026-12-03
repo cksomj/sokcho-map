@@ -9151,7 +9151,7 @@ function s12CurveH206(){const P=[[0,0],[186,80],[211,120],[227,160],[241,215],[2
    인도자·관리자: ☰ [🚗 배차] → 앱 안 전체 화면(배차 화면 바로, 인도자 = 로그인한 사람)
    관리자: 관리자 페이지 맨 아래 [🚗 배차관리] (원형 버튼 맨 끝)
    자료는 속초 앱 서버(baechar_*_v1), 명단은 속초 앱 전도인·인도자 */
-const BAECHAR_VER_H209='20261203-h213b';
+const BAECHAR_VER_H209='20261204-h214b';
 function canBaecharH209(){return S.role==='admin'||S.role==='leader';}
 function openBaecharH209(){
   if(!canBaecharH209()){toast('배차는 인도자·관리자만 열 수 있습니다.');return;}
@@ -9165,7 +9165,7 @@ function closeBaecharH209(){const ov=document.getElementById('baechar-ov-h209');
 function syncBaecharTabH209(){const t=document.getElementById('t-baechar');if(t)t.classList.toggle('hide',!canBaecharH209());}
 function ensureBaecharAdminH209(){
   const wrap=document.getElementById('baechar-admin-h209');if(!wrap||wrap.querySelector('iframe'))return;
-  wrap.innerHTML='<iframe src="baechar/index.html?mode=admin&v='+BAECHAR_VER_H209+'" title="배차관리" style="width:100%;height:900px;border:0;display:block;border-radius:12px;background:#F4F6FA;"></iframe>';
+  wrap.innerHTML='<iframe src="baechar/index.html?mode=admin&v='+BAECHAR_VER_H209+'" title="배차관리" style="width:100%;height:calc(var(--app-h,100dvh) - 150px);min-height:480px;border:0;display:block;border-radius:12px;background:#F4F6FA;"></iframe>';
 }
 (function hookBaecharH209(){
   if(!ADM_GROUPS_H148.some(g=>g.k==='baechar'))ADM_GROUPS_H148.push({k:'baechar',icon:'🚗',label:'배차관리',title:'🚗 배차관리'});
@@ -9220,3 +9220,6 @@ window.BAECHAR_API_H209.cards=function(){
     (S.apartmentCards||[]).forEach(c=>{const no=String(c.number!=null?c.number:c.id);byNo.set('c|'+no,{kind:isInterphoneCard(c)?'int':'apt',date:String(fmtServiceDateH145(cardLastServiceTsH145(c))).replace(/<[^>]+>/g,'').trim(),meta:(c.points||[]).length+(isInterphoneCard(c)?'개 단지':'개 지점')});});
     return base.map(x=>Object.assign({},x,byNo.get((x.k>=2?'c|':'z|')+x.no)||{},{name:x.name.replace(/^(상가|아파트|인터폰) /,'')}));
   };})();
+
+/* H214: 배차관리를 열면 그 칸이 화면 맨 위에 오게(안에서 넘김) */
+(function(){const ap=applyAdminFocusH148;window.applyAdminFocusH148=applyAdminFocusH148=function(){const r=ap.apply(this,arguments);if(S.adminFocusH148==='baechar'){setTimeout(()=>{const sec=document.querySelector('#p-admin .adm-sec[data-admgroup="baechar"]');if(sec)sec.scrollIntoView({block:'start'});},80);}return r;};})();
