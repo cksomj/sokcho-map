@@ -74,6 +74,7 @@
       let fr=0;const fitLater=()=>{if(!fr)fr=requestAnimationFrame(()=>{fr=0;fit();});};try{new ResizeObserver(fitLater).observe(document.body);}catch(e){}setInterval(fitLater,1500);
       if(window.bcRosterSetupH212)window.bcRosterSetupH212();
       if(window.bcAdminListSetupH215)window.bcAdminListSetupH215();
+      if(window.bcRenameSaveSetupH216)window.bcRenameSaveSetupH216();
     }else{
       document.querySelectorAll('#appScreen .back-btn').forEach(b=>b.textContent='✕ 닫기');
       if(window.bcRosterSetupH212)window.bcRosterSetupH212();
@@ -303,3 +304,40 @@ window.bcAdminListSetupH215=function(){
   }catch(e){console.warn(e);}});
   window.addEventListener('pagehide',()=>{try{off();}catch(e){}});
 })();
+
+/* ===== H216: 이름 고치기 — 고치는 동안 [저장] 버튼, 확정 안 하고 체크를 눌러도 먼저 이름을 저장(전에는 고친 이름이 버려져 예전 이름으로 돌아감) =====
+   bcAdminListSetupH215 다음에 붙는다(그 전에 붙으면 덮어써짐). */
+window.bcRenameSaveSetupH216=function(){
+  // H217: 일정 백업·불러오기 숨김(바꾸면 바로 저장되고 [바로 반영하기]로도 올라감)
+  // H217: 일정도 바꾸면 바로 저장(모임 추가·삭제·시간·인도자)
+  {let tS=0;const later=()=>{clearTimeout(tS);tS=setTimeout(()=>{try{saveConfig();showToast('✓ 일정 저장됨');}catch(e){}},600);};
+   ['addS','rmS','upS'].forEach(fn=>{const f0=window[fn];if(typeof f0!=='function')return;window[fn]=function(){const r=f0.apply(this,arguments);later();return r;};});}
+  try{const eb=document.querySelector('#adminScreen button[onclick="exportScheduleExcel()"]');if(eb&&eb.parentElement)eb.parentElement.style.display='none';}catch(e){}
+  if(!window.BC||!window.BC.OK||window.BC.MODE!=='admin')return;
+  const r0=window.bcRenameH215;
+  // 같은 칸을 두 번 저장하지 않게
+  window.bcRenameH215=function(inp){if(!inp||inp.dataset.done==='1')return null;inp.dataset.done='1';const old=inp.dataset.old,nn=inp.value.trim();
+    const sb=inp.parentElement&&inp.parentElement.querySelector('.bc-save');if(sb)sb.remove();
+    // 다시 그리기를 0.3초 늦춰, 이름 칸에서 바로 누른 체크까지 반영되게
+    const raN=window.renderAdmin;let pend=false;window.renderAdmin=function(){pend=true;};
+    try{r0(inp);}finally{window.renderAdmin=raN;}
+    if(pend)setTimeout(()=>{try{window.renderAdmin();}catch(e){}},300);
+    const ok=members.some(m=>m.name===nn)&&!members.some(m=>m.name===old);if(ok)window.__bcLastRenameH216={old,nn};return ok?{old,nn}:null;};
+  // H217: 이름 칸 안쪽 오른쪽 ✕ — 누르면 확인 후 속초 앱 전체 명단에서 지움
+  let A2=null;try{A2=window.parent&&window.parent.BAECHAR_API_H209;}catch(e){}
+  window.bcDelH217=function(name){if(!A2||!A2.remove)return;const ed=document.querySelector('.bc-nm.editing');if(ed)window.bcRenameH215(ed);
+    if(!confirm(name+' 님을 명단에서 지울까요?\n속초 앱 전체 명단(봉사자·인도자)에서 지워집니다.\n(봉사 기록 등 지난 기록은 남습니다)'))return;
+    const err=A2.remove(name);if(err){showToast(err);return;}members=members.filter(m=>m.name!==name);renderAdmin();showToast('✓ '+name+' 님을 명단에서 지웠습니다');};
+  const ra=window.renderAML;
+  window.renderAML=function(){const r=ra.apply(this,arguments);document.querySelectorAll('#adminML .bc-nmw').forEach(w=>{if(w.querySelector('.bc-del'))return;const i=w.querySelector('.bc-nm');if(!i)return;const b=document.createElement('button');b.type='button';b.className='bc-del';b.textContent='✕';b.setAttribute('aria-label',i.dataset.old+' 명단에서 지우기');b.onclick=e=>{e.stopPropagation();window.bcDelH217(i.dataset.old);};w.appendChild(b);});return r;};
+  window.bcCommitEditH216=function(){const ed=document.querySelector('.bc-nm.editing');return ed?window.bcRenameH215(ed):null;};
+  const e0=window.bcEditNameH215;
+  window.bcEditNameH215=function(inp){if(!inp.hasAttribute('readonly'))return;
+    const other=document.querySelector('.bc-nm.editing');if(other&&other!==inp)window.bcRenameH215(other);
+    delete inp.dataset.done;e0(inp);
+    const w=inp.parentElement;if(w&&!w.querySelector('.bc-save')){const b=document.createElement('button');b.type='button';b.className='bc-save';b.textContent='저장';
+      b.addEventListener('pointerdown',e=>e.preventDefault()); // 누를 때 칸이 먼저 빠져나가지 않게
+      b.addEventListener('click',e=>{e.preventDefault();e.stopPropagation();window.bcRenameH215(inp);});w.appendChild(b);}};
+  const a0=window.bcAttrH215;
+  window.bcAttrH215=function(name,key,val){const r=window.bcCommitEditH216();let nm=(r&&r.old===name)?r.nn:name;const L=window.__bcLastRenameH216;if(!members.some(m=>m.name===nm)&&L&&L.old===nm)nm=L.nn;return a0(nm,key,val);};
+};

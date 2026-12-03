@@ -197,7 +197,7 @@ function manualSyncNowH119(){
   persistVolunteers();persistContacts();persistApartmentRegistry();
   persistApartmentCards();persistResearchLinks();
   if(typeof db==='undefined'||!db){toast('⚠️ 반영 실패 - 인터넷 확인');return;}
-  const keys=['sokcho_zones','sokcho_records','sokcho_routes','sokcho_progress','sokcho_apartment_registry_v1','sokcho_apartment_cards_v1','sokcho_interphone_cards_v1','sokcho_trash_v1','sokcho_disabled_v1','sokcho_volunteers','sokcho_leaders','sokcho_contacts','sokcho_research_links'];
+  const keys=['sokcho_zones','sokcho_records','sokcho_routes','sokcho_progress','sokcho_apartment_registry_v1','sokcho_apartment_cards_v1','sokcho_interphone_cards_v1','sokcho_trash_v1','sokcho_disabled_v1','sokcho_volunteers','sokcho_leaders','sokcho_contacts','sokcho_research_links','baechar_config_v1','baechar_results_v1','baechar_screen_v1']; // H217: 배차 자료도 함께
   toast('☁️ 서버에 반영하는 중입니다...');
   Promise.all(keys.map(key=>{
     const value=_storageCacheH105[key];
@@ -9151,7 +9151,7 @@ function s12CurveH206(){const P=[[0,0],[186,80],[211,120],[227,160],[241,215],[2
    인도자·관리자: ☰ [🚗 배차] → 앱 안 전체 화면(배차 화면 바로, 인도자 = 로그인한 사람)
    관리자: 관리자 페이지 맨 아래 [🚗 배차관리] (원형 버튼 맨 끝)
    자료는 속초 앱 서버(baechar_*_v1), 명단은 속초 앱 전도인·인도자 */
-const BAECHAR_VER_H209='20261204-h215d';
+const BAECHAR_VER_H209='20261204-h217c';
 function canBaecharH209(){return S.role==='admin'||S.role==='leader';}
 function openBaecharH209(){
   if(!canBaecharH209()){toast('배차는 인도자·관리자만 열 수 있습니다.');return;}
@@ -9271,3 +9271,15 @@ window.BAECHAR_API_H209.isLeader=n=>(S.leaders||[]).some(l=>l.name===n);
   const pl=persistLeaders;window.persistLeaders=persistLeaders=function(){const r=pl.apply(this,arguments);fire();return r;};
   const rr=_reloadAfterRemoteChangeH105;window._reloadAfterRemoteChangeH105=_reloadAfterRemoteChangeH105=function(key){const r=rr.apply(this,arguments);if(key==='sokcho_volunteers'||key==='sokcho_leaders')setTimeout(fire,300);return r;};
 })();
+
+/* H217: 배차관리 명단의 ✕ — 속초 앱 전체 명단(봉사자·인도자)에서 지움(봉사 기록 등 지난 기록은 남김, 속초 앱 rmVol과 같은 방식) */
+function removePersonH217(name){
+  name=String(name||'').trim();if(!name)return '이름이 없습니다.';
+  const inVol=(S.volunteers||[]).includes(name),inLead=(S.leaders||[]).some(l=>l.name===name);
+  if(!inVol&&!inLead)return '속초 앱 명단에 없는 이름입니다.';
+  if(inVol){S.volunteers=S.volunteers.filter(v=>v!==name);persistVolunteers();}
+  if(inLead){S.leaders=S.leaders.filter(l=>l.name!==name);persistLeaders();}
+  try{renderVolList();}catch(e){}try{fillSel();}catch(e){}try{renderLeaderList();}catch(e){}try{fillSelForRole('leader');}catch(e){}
+  return '';
+}
+window.BAECHAR_API_H209.remove=n=>removePersonH217(n);
