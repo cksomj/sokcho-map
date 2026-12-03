@@ -40,3 +40,62 @@ input[type=date],input[type=time],input[type=text],select{border:1.5px solid var
 /* 선 아이콘(속초 앱과 같은 그림) */
 .ui-ico-wrap{display:inline-flex;align-items:center;justify-content:center;vertical-align:-0.18em;line-height:1;}
 .ui-ico{width:1.15em;height:1.15em;flex-shrink:0;display:block;}
+
+/* H212: 오늘 명단 — 추가 버튼·✕·다이얼 */
+.bc-addbox{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end;}
+.bc-add{border:none;border-radius:999px;padding:7px 11px;font-size:12.5px;font-weight:800;background:#E8F3FF;color:#1B64DA;cursor:pointer;white-space:nowrap;}
+.bc-add.p{background:#1B64DA;color:#fff;}
+.bc-x{position:absolute;top:-7px;right:-7px;width:22px;height:22px;border-radius:50%;border:2px solid #fff;background:#4E5968;color:#fff;font-size:11px;font-weight:900;line-height:1;display:flex;align-items:center;justify-content:center;padding:0;cursor:pointer;box-shadow:0 1px 4px rgba(0,0,0,.25);z-index:2;}
+#pioneerList,#pubList{padding-top:6px;row-gap:12px!important;}
+.bc-empty{font-size:12px;color:#8B95A1;padding:14px 4px;text-align:center;width:100%;line-height:1.5;}
+.bc-sr{display:flex;flex-wrap:wrap;gap:6px;}
+.bc-srb{border:1.5px solid #E5E8EB;background:#fff;border-radius:10px;padding:7px 10px;font-size:13px;font-weight:700;color:#191F28;cursor:pointer;}
+.bc-srb.on{border-color:#3182F6;color:#1B64DA;background:#E8F3FF;}
+.bc-pick{display:none;position:fixed;inset:0;z-index:300;background:rgba(0,0,0,.45);align-items:flex-end;justify-content:center;}
+.bc-pick.open{display:flex;}
+.bc-sheet{width:100%;max-width:520px;background:#fff;border-radius:24px 24px 0 0;padding:16px 16px calc(16px + env(safe-area-inset-bottom));box-shadow:0 -8px 30px rgba(0,0,0,.2);}
+.bc-head{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:10px;}
+.bc-head b{font-size:18px;font-weight:800;color:#191F28;}
+#bc-added{font-size:13px;font-weight:700;color:#1B64DA;}
+#bc-q{width:100%;padding:10px 12px;margin-bottom:10px;font-size:15px;}
+.bc-wheel{position:relative;height:230px;overflow:hidden;border-radius:16px;background:#F9FAFB;}
+.bc-hl{position:absolute;left:8px;right:8px;top:92px;height:46px;border-radius:12px;background:#E8F3FF;border:2px solid #3182F6;pointer-events:none;}
+.bc-list{position:absolute;inset:0;overflow-y:auto;scroll-snap-type:y mandatory;padding:92px 0;-webkit-overflow-scrolling:touch;scrollbar-width:none;}
+.bc-list::-webkit-scrollbar{display:none;}
+.bc-it{height:46px;line-height:46px;text-align:center;font-size:19px;font-weight:700;color:#333D4B;scroll-snap-align:center;cursor:pointer;position:relative;}
+.bc-it.f{color:#C2255C;}
+.bc-it.sel{color:#1B64DA;font-weight:900;}
+.bc-it.f.sel{color:#C2255C;}
+.bc-it.none{font-size:14px;color:#8B95A1;font-weight:600;}
+.bc-btns{display:flex;gap:8px;margin-top:12px;}
+.bc-btns button{flex:1;padding:14px;border-radius:14px;font-size:15px;font-weight:800;border:none;cursor:pointer;}
+.bc-primary{background:#3182F6;color:#fff;box-shadow:0 4px 12px rgba(49,130,246,.28);}
+.bc-primary:disabled{background:#D1D6DB;box-shadow:none;}
+.bc-ghost{background:#F2F4F6;color:#4E5968;}
+/* H212b: 차량 카드(진한 청색) 안 봉사 구역 번호 칸은 반투명 + 흰 글씨 그대로 */
+.car-box-top .card-num-input,.card-num-input{background:rgba(255,255,255,.18)!important;border:1.5px solid rgba(255,255,255,.45)!important;color:#fff!important;}
+.card-num-input::placeholder{color:rgba(255,255,255,.75)!important;}
+[id^="cnedit_"]{background:rgba(255,255,255,.25)!important;color:#fff!important;border:2px solid #fff!important;}
+
+/* H213: 봉사 구역 고르기 창 — 속초 앱 구역목록 모양 */
+.bc-cp-sheet{max-height:86vh;display:flex;flex-direction:column;}
+.bc-cp-manual{border:none;background:#F2F4F6;color:#4E5968;border-radius:999px;padding:7px 12px;font-size:13px;font-weight:800;cursor:pointer;}
+.bc-seg{display:flex;background:#EEF2F7;border:2px solid #CBD5E1;border-radius:12px;padding:3px;gap:4px;margin-bottom:8px;}
+.bc-seg button{flex:1;border:none;background:transparent;border-radius:9px;padding:9px 4px;font-size:14px;font-weight:800;color:#4E5968;cursor:pointer;}
+.bc-seg button.on{background:#1B64DA;color:#fff;box-shadow:0 2px 6px rgba(27,100,218,.3);}
+.bc-chips{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px;}
+.bc-chips button{border:1.5px solid #E5E8EB;background:#fff;border-radius:999px;padding:6px 11px;font-size:12.5px;font-weight:800;color:#4E5968;cursor:pointer;}
+.bc-chips button.on{border-color:#1B64DA;background:#E8F3FF;color:#1B64DA;}
+#bc-cp-q{width:100%;padding:10px 12px;margin-bottom:8px;font-size:15px;}
+.bc-cp-list{flex:1;min-height:200px;max-height:52vh;overflow-y:auto;-webkit-overflow-scrolling:touch;display:flex;flex-direction:column;gap:8px;padding:2px 2px 6px;}
+.bc-cp-row{display:flex;align-items:center;gap:10px;width:100%;text-align:left;background:#fff;border:1px solid #EEF1F4;border-left:6px solid #0B4A8F;border-radius:14px;padding:11px 12px;box-shadow:0 1px 4px rgba(0,27,55,.06);cursor:pointer;}
+.bc-cp-row.st-progress{border-left-color:#C2410C;}
+.bc-cp-row.st-done{border-left-color:#E0A100;background:#FFFBE0;}
+.bc-cp-main{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px;}
+.bc-cp-title{font-size:15px;font-weight:700;color:#191F28;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.bc-cp-title b{color:#1B64DA;font-weight:900;}
+.bc-cp-meta{font-size:12px;color:#8B95A1;}
+.bc-cp-st{flex-shrink:0;font-size:12px;font-weight:800;padding:4px 9px;border-radius:999px;background:#E8F3FF;color:#0B4A8F;}
+.st-progress .bc-cp-st{background:#FFF1E6;color:#C2410C;}
+.st-done .bc-cp-st{background:#FFF4CC;color:#8A6100;}
+.card-num-input{cursor:pointer;}

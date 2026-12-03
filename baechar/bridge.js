@@ -73,6 +73,8 @@
       let fr=0;const fitLater=()=>{if(!fr)fr=requestAnimationFrame(()=>{fr=0;fit();});};try{new ResizeObserver(fitLater).observe(document.body);}catch(e){}setInterval(fitLater,1500);
     }else{
       document.querySelectorAll('#appScreen .back-btn').forEach(b=>b.textContent='✕ 닫기');
+      if(window.bcRosterSetupH212)window.bcRosterSetupH212();
+      if(window.bcCardPickSetupH213)window.bcCardPickSetupH213();
     }
     loadData();
   };
@@ -100,8 +102,141 @@
   const esc=s=>String(s).replace(/[&<>"]/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[m]));
   function fill(){let dl=document.getElementById('bc-cards');if(!dl){dl=document.createElement('datalist');dl.id='bc-cards';document.body.appendChild(dl);}
     try{dl.innerHTML=A.cards().map(c=>'<option value="'+esc(c.no)+'" label="'+esc(c.no+' '+c.name+' · '+c.text)+'">'+esc(c.name+' · '+c.text)+'</option>').join('');}catch(e){}}
-  function attach(root){(root.querySelectorAll?root.querySelectorAll('.card-num-input,[id^="cnedit_"]'):[]).forEach(i=>{if(i.getAttribute('list')!=='bc-cards'){i.setAttribute('list','bc-cards');i.setAttribute('autocomplete','off');i.placeholder='카드 번호 (눌러서 고르기)';}});}
+  function attach(root){if(window.bcCardPickOpenH213)return;(root.querySelectorAll?root.querySelectorAll('.card-num-input,[id^="cnedit_"]'):[]).forEach(i=>{if(i.getAttribute('list')!=='bc-cards'){i.setAttribute('list','bc-cards');i.setAttribute('autocomplete','off');i.placeholder='카드 번호 (눌러서 고르기)';}});}
   const start=()=>{fill();attach(document);new MutationObserver(ms=>ms.forEach(m=>m.addedNodes.forEach(n=>{if(n.nodeType===1)attach(n.parentNode||n);}))).observe(document.body,{childList:true,subtree:true});
     document.addEventListener('focusin',e=>{if(e.target&&e.target.getAttribute&&e.target.getAttribute('list')==='bc-cards')fill();});};
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',start);else start();
 })();
+
+/* ===== H212: 오늘 명단 — 화면에는 올린 사람만, [＋ 정규파이오니아]·[＋ 전도인] 다이얼로 추가, 이름마다 ✕로 빼기 =====
+   bcStart에서 원래 앱 코드가 다 읽힌 뒤 붙는다. 오늘 명단은 이 기기에 기억(다음에 열면 그대로). */
+window.bcRosterSetupH212=function(){
+  if(!window.BC||!window.BC.OK||window.BC.MODE!=='leader')return;
+  const KEY='bc_roster_v1';
+  let roster;try{roster=new Set(JSON.parse(localStorage.getItem(KEY)||'[]'));}catch(e){roster=new Set();}
+  const saveRoster=()=>{try{localStorage.setItem(KEY,JSON.stringify([...roster]));}catch(e){}};
+  const esc=s=>String(s).replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+  const isP=m=>m.role==='pioneer';
+  window.bcRosterRemoveH212=function(n){roster.delete(n);saveRoster();try{att.delete(n);activeCars.delete(n);}catch(e){}renderM();};
+  window.bcRosterHasH212=n=>roster.has(n);
+  function decorate(){
+    ['pioneerList','pubList'].forEach(id=>{const el=document.getElementById(id);if(!el)return;
+      [...el.children].forEach(w=>{if(w.querySelector('.bc-x'))return;const b=w.querySelector('button[onclick^="togA("]');const m=b&&b.getAttribute('onclick').match(/togA\('(.+)'\)/);if(!m)return;
+        w.style.position='relative';const x=document.createElement('button');x.className='bc-x';x.type='button';x.setAttribute('aria-label',m[1]+' 빼기');x.textContent='✕';
+        x.onclick=e=>{e.stopPropagation();bcRosterRemoveH212(m[1]);};w.appendChild(x);});
+      if(!el.children.length)el.innerHTML='<div class="bc-empty">＋ 버튼으로 명단에 추가하세요</div>';});
+    const t=[...document.querySelectorAll('#appScreen .card-title')].find(x=>x.textContent.includes('명단 선택'));
+    if(t&&!t.querySelector('.bc-add')){const hint=t.children[1];const box=document.createElement('span');box.className='bc-addbox';
+      box.innerHTML='<button type="button" class="bc-add p" onclick="bcPickOpenH212(\'pioneer\')">＋ 정규파이오니아</button><button type="button" class="bc-add" onclick="bcPickOpenH212(\'pub\')">＋ 전도인</button>';
+      if(hint)hint.replaceWith(box);else t.appendChild(box);}
+  }
+  const r0=renderM;
+  window.renderM=function(){
+    const full=members;const vis=full.filter(m=>roster.has(m.name));
+    const q=(document.getElementById('memberSearch')||{value:''}).value.trim();
+    members=vis;try{r0.apply(this,arguments);}finally{members=full;}
+    const srEl=document.getElementById('searchResults');
+    if(q&&srEl){ // 찾기는 전체 명단에서 — 누르면 명단에 올리고 선택
+      const res=[...full].sort((a,b)=>a.name.localeCompare(b.name,'ko')).filter(m=>matchSearch(m.name,q));
+      srEl.style.display='block';
+      srEl.innerHTML=res.length?'<div style="font-size:11px;color:var(--text2);margin-bottom:6px;">전체 명단 찾기 (누르면 명단에 올리고 선택)</div><div class="bc-sr">'+res.map(m=>'<button type="button" class="bc-srb'+(roster.has(m.name)?' on':'')+'" data-n="'+esc(m.name)+'">'+esc(m.name)+'</button>').join('')+'</div>':'<div style="font-size:12px;color:#aaa;padding:6px;">검색 결과 없음</div>';
+      srEl.querySelectorAll('.bc-srb').forEach(b=>b.onclick=()=>{const n=b.dataset.n;if(!roster.has(n)){roster.add(n);saveRoster();}if(!att.has(n))att.add(n);renderM();});
+    }
+    decorate();
+  };
+  const ls=loadSavedResult;
+  window.loadSavedResult=function(dateKey){db.ref('results/'+dateKey).once('value',snap=>{const d=snap.val();if(d)(d.cars||[]).forEach(c=>{[c.driver,...(c.passengers||[])].filter(Boolean).forEach(n=>roster.add(n));});saveRoster();setTimeout(()=>{try{renderM();}catch(e){}},0);});return ls.apply(this,arguments);};
+  // ── 다이얼(돌려서 고르기) ──
+  const IH=46;let pickRole='pub',pickSel=0,pickItems=[],added=0;
+  function ensureSheet(){
+    if(document.getElementById('bc-pick'))return;
+    const d=document.createElement('div');d.id='bc-pick';d.className='bc-pick';
+    d.innerHTML='<div class="bc-sheet" role="dialog" aria-modal="true"><div class="bc-head"><b id="bc-title"></b><span id="bc-added"></span></div>'+
+      '<input id="bc-q" type="search" placeholder="이름·초성 찾기" autocomplete="off">'+
+      '<div class="bc-wheel"><div class="bc-hl"></div><div class="bc-list" id="bc-list"></div></div>'+
+      '<div class="bc-btns"><button type="button" id="bc-addbtn" class="bc-primary">＋ 추가</button><button type="button" id="bc-done" class="bc-ghost">완료</button></div></div>';
+    document.body.appendChild(d);
+    d.addEventListener('click',e=>{if(e.target===d)close();});
+    document.getElementById('bc-done').onclick=close;
+    document.getElementById('bc-addbtn').onclick=addSel;
+    document.getElementById('bc-q').oninput=()=>{pickSel=0;fillList();};
+    const list=document.getElementById('bc-list');let raf=0;
+    list.addEventListener('scroll',()=>{if(!raf)raf=requestAnimationFrame(()=>{raf=0;paint();});},{passive:true});
+  }
+  function fillList(){
+    const q=document.getElementById('bc-q').value.trim();
+    pickItems=[...members].filter(m=>(pickRole==='pioneer'?isP(m):!isP(m))&&!roster.has(m.name)&&(!q||matchSearch(m.name,q))).sort((a,b)=>a.name.localeCompare(b.name,'ko'));
+    const list=document.getElementById('bc-list');
+    list.innerHTML=pickItems.length?pickItems.map((m,i)=>'<div class="bc-it'+(m.gender==='F'?' f':'')+'" data-i="'+i+'">'+(m.hasCar?'🚗 ':'')+esc(m.name)+'</div>').join(''):'<div class="bc-it none">추가할 이름이 없습니다</div>';
+    list.querySelectorAll('.bc-it[data-i]').forEach(el=>el.onclick=()=>{const i=+el.dataset.i;if(i===pickSel)addSel();else list.scrollTo({top:i*IH,behavior:'smooth'});});
+    pickSel=Math.min(pickSel,Math.max(0,pickItems.length-1));list.scrollTop=pickSel*IH;paint();
+  }
+  function paint(){const list=document.getElementById('bc-list');if(!list)return;
+    pickSel=Math.max(0,Math.min(pickItems.length-1,Math.round(list.scrollTop/IH)));
+    list.querySelectorAll('.bc-it[data-i]').forEach(el=>{const dlt=Math.abs(+el.dataset.i-list.scrollTop/IH);el.style.opacity=String(Math.max(.25,1-dlt*.28));el.style.transform='scale('+Math.max(.82,1-dlt*.07)+')';el.classList.toggle('sel',+el.dataset.i===pickSel);});
+    const b=document.getElementById('bc-addbtn');if(b){b.disabled=!pickItems.length;b.textContent=pickItems.length?'＋ '+pickItems[pickSel].name+' 추가':'＋ 추가';}}
+  function addSel(){if(!pickItems.length)return;const m=pickItems[pickSel];roster.add(m.name);saveRoster();added++;
+    document.getElementById('bc-added').textContent=added+'명 추가함';renderM();fillList();}
+  function close(){const d=document.getElementById('bc-pick');if(d)d.classList.remove('open');}
+  window.bcPickOpenH212=function(role){ensureSheet();pickRole=role==='pioneer'?'pioneer':'pub';pickSel=0;added=0;
+    document.getElementById('bc-title').textContent=pickRole==='pioneer'?'정규파이오니아 추가':'전도인 추가';
+    document.getElementById('bc-added').textContent='';document.getElementById('bc-q').value='';
+    document.getElementById('bc-pick').classList.add('open');fillList();};
+};
+
+/* ===== H213: 봉사 구역 번호 — 속초 앱 구역목록 모양의 고르기 창(주택·상가·아파트·인터폰, 상태 걸러보기, 찾기) ===== */
+window.bcCardPickSetupH213=function(){
+  let A=null;try{A=window.parent&&window.parent.BAECHAR_API_H209;}catch(e){}
+  if(!A||!A.cards||!window.BC||!window.BC.OK||window.BC.MODE!=='leader')return;
+  const esc=s=>String(s).replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+  let target=null,kind='res',state='standby',all=[],openedAt=0;
+  const KINDS=[['res','주택'],['com','상가'],['apt','아파트'],['int','인터폰']],STATES=[['standby','봉사대기'],['progress','미완료'],['done','완료'],['all','전체']];
+  function ensure(){
+    if(document.getElementById('bc-cp'))return;
+    const d=document.createElement('div');d.id='bc-cp';d.className='bc-pick';
+    d.innerHTML='<div class="bc-sheet bc-cp-sheet" role="dialog" aria-modal="true">'+
+      '<div class="bc-head"><b>봉사 구역 고르기</b><button type="button" class="bc-cp-manual">직접 입력</button></div>'+
+      '<div class="bc-seg" id="bc-cp-kind">'+KINDS.map(k=>'<button type="button" data-k="'+k[0]+'">'+k[1]+'</button>').join('')+'</div>'+
+      '<div class="bc-chips" id="bc-cp-state">'+STATES.map(s=>'<button type="button" data-s="'+s[0]+'">'+s[1]+'</button>').join('')+'</div>'+
+      '<input id="bc-cp-q" type="search" placeholder="번호 또는 이름 찾기" autocomplete="off">'+
+      '<div class="bc-cp-list" id="bc-cp-list"></div>'+
+      '<div class="bc-btns"><button type="button" class="bc-ghost" id="bc-cp-close">닫기</button></div></div>';
+    document.body.appendChild(d);
+    d.addEventListener('click',e=>{if(e.target===d&&Date.now()-openedAt>450)close();});
+    d.querySelector('#bc-cp-close').onclick=close;
+    d.querySelector('.bc-cp-manual').onclick=()=>{const t=target;close();if(t){t.dataset.bcManual='1';t.removeAttribute('readonly');t.focus();}};
+    d.querySelectorAll('#bc-cp-kind button').forEach(b=>b.onclick=()=>{kind=b.dataset.k;render();});
+    d.querySelectorAll('#bc-cp-state button').forEach(b=>b.onclick=()=>{state=b.dataset.s;render();});
+    d.querySelector('#bc-cp-q').oninput=render;
+  }
+  function render(){
+    const d=document.getElementById('bc-cp');if(!d)return;
+    d.querySelectorAll('#bc-cp-kind button').forEach(b=>b.classList.toggle('on',b.dataset.k===kind));
+    d.querySelectorAll('#bc-cp-state button').forEach(b=>b.classList.toggle('on',b.dataset.s===state));
+    const q=d.querySelector('#bc-cp-q').value.trim();
+    const rows=all.filter(c=>c.kind===kind&&(state==='all'||c.state===state)&&(!q||c.no.includes(q)||c.name.includes(q)));
+    const cnt=s=>all.filter(c=>c.kind===kind&&(s==='all'||c.state===s)).length;
+    d.querySelectorAll('#bc-cp-state button').forEach(b=>{const s=b.dataset.s;b.textContent=(STATES.find(x=>x[0]===s)||['',''])[1]+' '+cnt(s);});
+    const list=d.querySelector('#bc-cp-list');
+    list.innerHTML=rows.length?rows.map(c=>'<button type="button" class="bc-cp-row st-'+c.state+'" data-no="'+esc(c.no)+'"><span class="bc-cp-main"><span class="bc-cp-title"><b>#'+esc(c.no)+'</b> '+esc(c.name)+'</span><span class="bc-cp-meta">'+esc(c.date||'기록 없음')+(c.meta?' · '+esc(c.meta):'')+'</span></span><span class="bc-cp-st">'+esc(c.text)+'</span></button>').join(''):'<div class="bc-empty">해당하는 카드가 없습니다</div>';
+    list.querySelectorAll('.bc-cp-row').forEach(r=>r.onclick=()=>pick(r.dataset.no));
+  }
+  function pick(no){const t=target;close();if(!t)return;t.value=no;t.dispatchEvent(new Event('input',{bubbles:true}));t.dispatchEvent(new Event('change',{bubbles:true}));
+    if(/^cnedit_/.test(t.id)){const i=+t.id.split('_')[1];try{saveCardNum(i);}catch(e){}}}
+  function close(){const d=document.getElementById('bc-cp');if(d)d.classList.remove('open');}
+  function open(inp){ensure();target=inp;try{all=A.cards();}catch(e){all=[];}
+    const d=document.getElementById('bc-cp');d.querySelector('#bc-cp-q').value='';
+    if(!all.some(c=>c.kind===kind))kind=(all[0]||{}).kind||'res';
+    openedAt=Date.now();d.classList.add('open');render();d.querySelector('#bc-cp-list').scrollTop=0;}
+  // 번호 칸을 누르면 고르기 창(자판 대신). [직접 입력]을 누른 칸만 글자 입력
+  function hook(root){(root.querySelectorAll?root.querySelectorAll('.card-num-input,[id^="cnedit_"]'):[]).forEach(i=>{
+    if(i.__bcCp)return;i.__bcCp=1;i.removeAttribute('list');i.setAttribute('readonly','readonly');i.setAttribute('inputmode','none');i.placeholder='눌러서 구역 고르기';
+    // 손가락이 닿을 땐 포커스(자판)만 막고, 손을 뗄 때(click) 연다 — 뗄 때의 누름이 새 창 바깥에 떨어져 바로 닫히지 않게
+    i.addEventListener('pointerdown',e=>{if(i.dataset.bcManual!=='1')e.preventDefault();});
+    i.addEventListener('click',e=>{if(i.dataset.bcManual==='1')return;e.preventDefault();open(i);});
+    i.addEventListener('focus',()=>{if(i.dataset.bcManual!=='1'){i.blur();if(!document.getElementById('bc-cp')||!document.getElementById('bc-cp').classList.contains('open'))open(i);}});
+    i.addEventListener('blur',()=>{if(i.dataset.bcManual==='1'){delete i.dataset.bcManual;i.setAttribute('readonly','readonly');i.setAttribute('inputmode','none');}});});}
+  hook(document);
+  new MutationObserver(ms=>ms.forEach(m=>m.addedNodes.forEach(n=>{if(n.nodeType===1)hook(n.parentNode||n);}))).observe(document.body,{childList:true,subtree:true});
+  window.bcCardPickOpenH213=open;
+};

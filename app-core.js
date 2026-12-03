@@ -9151,7 +9151,7 @@ function s12CurveH206(){const P=[[0,0],[186,80],[211,120],[227,160],[241,215],[2
    인도자·관리자: ☰ [🚗 배차] → 앱 안 전체 화면(배차 화면 바로, 인도자 = 로그인한 사람)
    관리자: 관리자 페이지 맨 아래 [🚗 배차관리] (원형 버튼 맨 끝)
    자료는 속초 앱 서버(baechar_*_v1), 명단은 속초 앱 전도인·인도자 */
-const BAECHAR_VER_H209='20261203-h211';
+const BAECHAR_VER_H209='20261203-h213b';
 function canBaecharH209(){return S.role==='admin'||S.role==='leader';}
 function openBaecharH209(){
   if(!canBaecharH209()){toast('배차는 인도자·관리자만 열 수 있습니다.');return;}
@@ -9211,3 +9211,12 @@ window.BAECHAR_API_H209.cards=function(){
     out.push({no:String(c.number!=null?c.number:c.id),name:(isInterphoneCard(c)?'인터폰 ':'아파트 ')+aptCardDisplayName(c.name),state:st,text:st==='done'?'완료':st==='progress'?'미완료':'봉사대기',k:isInterphoneCard(c)?3:2});});
   return out.sort((a,b)=>ord[a.state]-ord[b.state]||a.k-b.k||a.no.localeCompare(b.no,'ko',{numeric:true}));
 };
+
+/* H213: 카드 목록에 종류(res·com·apt·int)·지난 봉사 날짜·간단 정보 — 배차 구역 고르기 창이 속초 앱 목록처럼 보이게 */
+(function(){const c0=window.BAECHAR_API_H209.cards;
+  window.BAECHAR_API_H209.cards=function(){
+    const base=c0();const byNo=new Map();
+    (S.zones||[]).forEach(z=>{const no=String(zoneDisplayLabel(z.id)||('#'+z.id)).replace(/^#/,'').trim();byNo.set('z|'+no,{kind:z.type==='commercial'?'com':'res',date:String(fmtServiceDateH145(zoneLastServiceTsH145(z.id))).replace(/<[^>]+>/g,'').trim(),meta:(z.type==='commercial'?'상가':'주택')+' · '+((z.streets||[]).length)+'개 거리'});});
+    (S.apartmentCards||[]).forEach(c=>{const no=String(c.number!=null?c.number:c.id);byNo.set('c|'+no,{kind:isInterphoneCard(c)?'int':'apt',date:String(fmtServiceDateH145(cardLastServiceTsH145(c))).replace(/<[^>]+>/g,'').trim(),meta:(c.points||[]).length+(isInterphoneCard(c)?'개 단지':'개 지점')});});
+    return base.map(x=>Object.assign({},x,byNo.get((x.k>=2?'c|':'z|')+x.no)||{},{name:x.name.replace(/^(상가|아파트|인터폰) /,'')}));
+  };})();
