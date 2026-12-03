@@ -197,7 +197,7 @@ function manualSyncNowH119(){
   persistVolunteers();persistContacts();persistApartmentRegistry();
   persistApartmentCards();persistResearchLinks();
   if(typeof db==='undefined'||!db){toast('⚠️ 반영 실패 - 인터넷 확인');return;}
-  const keys=['sokcho_zones','sokcho_records','sokcho_routes','sokcho_progress','sokcho_apartment_registry_v1','sokcho_apartment_cards_v1','sokcho_interphone_cards_v1','sokcho_trash_v1','sokcho_disabled_v1','sokcho_volunteers','sokcho_leaders','sokcho_contacts','sokcho_research_links','baechar_config_v1','baechar_results_v1','baechar_screen_v1']; // H217: 배차 자료도 함께
+  const keys=['sokcho_zones','sokcho_records','sokcho_routes','sokcho_progress','sokcho_apartment_registry_v1','sokcho_apartment_cards_v1','sokcho_interphone_cards_v1','sokcho_trash_v1','sokcho_disabled_v1','sokcho_volunteers','sokcho_leaders','sokcho_contacts','sokcho_research_links']; // H219: 배차 자료는 아래 래퍼가 '아직 안 올라간 변경'만 즉시 보냄(오래된 값으로 서버를 덮지 않게)
   toast('☁️ 서버에 반영하는 중입니다...');
   Promise.all(keys.map(key=>{
     const value=_storageCacheH105[key];
@@ -9151,7 +9151,7 @@ function s12CurveH206(){const P=[[0,0],[186,80],[211,120],[227,160],[241,215],[2
    인도자·관리자: ☰ [🚗 배차] → 앱 안 전체 화면(배차 화면 바로, 인도자 = 로그인한 사람)
    관리자: 관리자 페이지 맨 아래 [🚗 배차관리] (원형 버튼 맨 끝)
    자료는 속초 앱 서버(baechar_*_v1), 명단은 속초 앱 전도인·인도자 */
-const BAECHAR_VER_H209='20261204-h218b';
+const BAECHAR_VER_H209='20261204-h219';
 function canBaecharH209(){return S.role==='admin'||S.role==='leader';}
 function openBaecharH209(){
   if(!canBaecharH209()){toast('배차는 인도자·관리자만 열 수 있습니다.');return;}
@@ -9190,7 +9190,7 @@ window.BAECHAR_API_H209={
   role:()=>S.role, user:()=>S.user,
   names:()=>{const nm=x=>typeof x==='string'?x:(x&&x.name)||'';return [...new Set([...(S.volunteers||[]).map(nm),...(S.leaders||[]).map(nm)].map(s=>String(s).trim()).filter(Boolean))];},
   get:key=>storageGet(key), set:(key,v)=>storageSet(key,v),
-  watch:(key,cb,err)=>{if(typeof db==='undefined'||!db){err&&err();return ()=>{};}const u=db.collection('app_data').doc(key).onSnapshot(s=>{const raw=s.exists?s.data().value:null;if(s.exists){_storageCacheH105[key]=raw;try{localStorage.setItem(key,raw);}catch(e){}}cb(raw,s.exists);},e=>{err&&err(e);});_baecharUnsubsH209.add(u);return ()=>{try{u();}catch(e){}_baecharUnsubsH209.delete(u);};},
+  watch:(key,cb,err)=>{if(typeof db==='undefined'||!db){err&&err();return ()=>{};}const u=db.collection('app_data').doc(key).onSnapshot(s=>{const raw=s.exists?s.data().value:null;if(s.exists){_storageCacheH105[key]=raw;try{localStorage.setItem(key,raw);}catch(e){}}cb(raw,s.exists,s.exists?(s.data().updatedAt||0):0);},e=>{err&&err(e);});_baecharUnsubsH209.add(u);return ()=>{try{u();}catch(e){}_baecharUnsubsH209.delete(u);};},
   close:()=>closeBaecharH209(),
   openListeners:()=>_baecharUnsubsH209.size
 };
@@ -9283,3 +9283,15 @@ function removePersonH217(name){
   return '';
 }
 window.BAECHAR_API_H209.remove=n=>removePersonH217(n);
+
+/* H219: [바로 반영하기] — 배차 자료는 이 기기에서 아직 서버로 안 간 변경만 즉시 보낸다.
+   (배차 문서는 배차 화면이 열려 있을 때만 서버와 맞추므로, 그냥 올리면 다른 기기의 오래된 값이 최신 명단을 덮을 수 있음) */
+const _baecharPendingH219=new Set();
+function flushBaecharH219(){
+  [..._baecharPendingH219].forEach(k=>{clearTimeout(_firestoreWriteTimersH105[k]);_writeToFirestoreNowH105(k);});
+}
+(function(){
+  const ss=storageSet;window.storageSet=storageSet=function(key){if(/^baechar_/.test(key))_baecharPendingH219.add(key);return ss.apply(this,arguments);};
+  const wn=_writeToFirestoreNowH105;window._writeToFirestoreNowH105=_writeToFirestoreNowH105=function(key){_baecharPendingH219.delete(key);return wn.apply(this,arguments);};
+})();
+(function(){const m0=manualSyncNowH119;window.manualSyncNowH119=manualSyncNowH119=function(){try{flushBaecharH219();}catch(e){}return m0.apply(this,arguments);};})();

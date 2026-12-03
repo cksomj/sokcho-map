@@ -22,7 +22,8 @@
   const unsubs=[];
   const ready=!OK?Promise.resolve():Promise.all(Object.keys(KEY).map(k=>new Promise(res=>{
     let first=true;
-    unsubs.push(A.watch(KEY[k],(raw,exists)=>{
+    unsubs.push(A.watch(KEY[k],(raw,exists,upd)=>{
+      if(k==='config'&&upd){window.__bcCfgUpdH219=upd;try{window.bcShowUpdH219&&window.bcShowUpdH219();}catch(e){}}
       const nv=parse(raw);
       if(first){first=false;if(exists)val[k]=nv;res();return;}
       if(JSON.stringify(nv)!==JSON.stringify(get(k))){val[k]=nv;notify(k);}
@@ -357,3 +358,13 @@ window.bcStickyHeadH218=function(){
   // 다른 단계가 renderAML을 바꾼 뒤에도 붙도록 잠시 몇 번 확인
   let n=0;const iv=setInterval(()=>{tryHook();if(++n>20)clearInterval(iv);},250);
   window.addEventListener('resize',()=>{try{bcStickyHeadH218();}catch(e){}});})();
+
+/* H219: 인도자 배차 화면 제목 옆에 "관리자 반영 12.04 08:53"(서버에 마지막으로 반영된 시각) — 폰이 최신을 받는지 바로 알 수 있게 */
+window.bcShowUpdH219=function(){
+  const t=window.__bcCfgUpdH219;if(!t)return;const d=new Date(+t);const p=n=>String(n).padStart(2,'0');
+  const txt='관리자 반영 '+p(d.getMonth()+1)+'.'+p(d.getDate())+' '+p(d.getHours())+':'+p(d.getMinutes());
+  let el=document.getElementById('bc-upd-h219');
+  if(!el){const tb=document.querySelector('#appScreen .top-bar');if(!tb)return;el=document.createElement('span');el.id='bc-upd-h219';tb.appendChild(el);}
+  el.textContent=txt;
+};
+try{localStorage.removeItem('bc_roster_v1');}catch(e){} // H219: 예전(H212) 폰별 명단 기억 지움

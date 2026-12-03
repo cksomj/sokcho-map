@@ -170,3 +170,7 @@ input[type=date],input[type=time],input[type=text],select{border:1.5px solid var
 .bc-st-mh{box-shadow:0 2px 4px rgba(0,27,55,.06);}
 /* H218b: 명단 상자가 자체 스크롤 상자가 되지 않게(그래야 총 인원·머리줄이 화면 위에 붙음) */
 #adminML.bc-ml,.bc-ml{overflow:visible!important;max-height:none!important;}
+
+/* H219: 관리자 반영 시각 */
+#appScreen .top-bar{flex-wrap:wrap;}
+#bc-upd-h219{margin-left:auto;font-size:11.5px;font-weight:700;color:#6B7684;background:#fff;border:1px solid #E5E8EB;border-radius:999px;padding:4px 9px;white-space:nowrap;}
