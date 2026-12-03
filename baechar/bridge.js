@@ -73,6 +73,7 @@
       const fit=()=>{}; // H214: 관리자 창은 화면 높이로 고정하고 안에서 넘김(떠 있는 창·알림이 화면 안에 뜨게)
       let fr=0;const fitLater=()=>{if(!fr)fr=requestAnimationFrame(()=>{fr=0;fit();});};try{new ResizeObserver(fitLater).observe(document.body);}catch(e){}setInterval(fitLater,1500);
       if(window.bcRosterSetupH212)window.bcRosterSetupH212();
+      if(window.bcAdminListSetupH215)window.bcAdminListSetupH215();
     }else{
       document.querySelectorAll('#appScreen .back-btn').forEach(b=>b.textContent='✕ 닫기');
       if(window.bcRosterSetupH212)window.bcRosterSetupH212();
@@ -113,7 +114,7 @@
 /* ===== H212→H214: 배차 화면 명단 — 관리자 배차관리에서만 추가(다이얼)·✕ 빼기, 서버(config.roster)에 저장해 모든 인도자가 같은 명단
    명단을 아직 정하지 않았으면(roster 없음) 기본 명단 전체가 보인다(기존 그대로). 인도자 화면은 고르기만. */
 window.bcRosterH212=null; // null = 전체
-window.bcOnConfigH212=function(data){window.bcRosterH212=Array.isArray(data&&data.roster)?new Set(data.roster):null;};
+window.bcOnConfigH212=function(data){window.bcRosterH212=null;}; // H215: 배차 화면 명단 없앰 — 항상 기본 명단 전체
 window.bcRosterSetupH212=function(){
   if(!window.BC||!window.BC.OK)return;
   const MODE=window.BC.MODE;
@@ -129,7 +130,8 @@ window.bcRosterSetupH212=function(){
     window.loadSavedResult=function(){const r=ls.apply(this,arguments);setTimeout(()=>{try{renderM();}catch(e){}},300);return r;};
     return;
   }
-  // ── 관리자: 배차관리 안 "배차 화면 명단" 칸 ──
+  if(MODE==='admin')return; // H215: 관리자 '배차 화면 명단' 칸 없앰
+  // ── (예전) 관리자: 배차관리 안 "배차 화면 명단" 칸 ──
   const save=()=>{try{saveConfig();}catch(e){}};
   const ensureSet=()=>{if(!window.bcRosterH212)window.bcRosterH212=new Set(members.map(m=>m.name));return window.bcRosterH212;};
   window.bcRosterRemoveH212=function(n){ensureSet().delete(n);save();renderRosterCard();};
@@ -247,3 +249,57 @@ window.bcCardPickSetupH213=function(){
   new MutationObserver(ms=>ms.forEach(m=>m.addedNodes.forEach(n=>{if(n.nodeType===1)hook(n.parentNode||n);}))).observe(document.body,{childList:true,subtree:true});
   window.bcCardPickOpenH213=open;
 };
+
+/* ===== H215: 배차관리 "기본 명단" — 속초 앱 명단 그대로, 번호·총 인원, 이름은 칸(누르면 고치기 → 속초 앱에도 반영), 체크하면 바로 저장 ===== */
+window.bcAdminListSetupH215=function(){
+  let A=null;try{A=window.parent&&window.parent.BAECHAR_API_H209;}catch(e){}
+  if(!A||!window.BC||!window.BC.OK||window.BC.MODE!=='admin')return;
+  const esc=s=>String(s).replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+  // 엑셀 가져오기·백업 상자, 원래 열 머리줄 숨김
+  const box=document.getElementById('excelFile');if(box&&box.parentElement)box.parentElement.style.display='none';
+  const ml=document.getElementById('adminML');if(ml&&ml.previousElementSibling)ml.previousElementSibling.style.display='none';
+  if(ml)ml.classList.add('bc-ml');
+  let tSave=0;const autoSave=()=>{clearTimeout(tSave);tSave=setTimeout(()=>{try{saveConfig();}catch(e){}const s=document.getElementById('bc-ml-saved');if(s){s.textContent='저장됨';setTimeout(()=>{if(s)s.textContent='';},1500);}},500);};
+  window.bcAttrH215=function(name,key,val){const m=members.find(x=>x.name===name);if(!m)return;
+    if(key==='hasCar')m.hasCar=!!val;else if(key==='pioneer')m.role=val?'pioneer':'pub';else if(key==='pub')m.role=val?'pub':'pioneer';else if(key==='gender')m.gender=val;
+    renderAML();autoSave();};
+  window.bcRenameH215=function(inp){
+    const oldName=inp.dataset.old,nn=inp.value.trim();inp.setAttribute('readonly','readonly');inp.classList.remove('editing');
+    if(!nn||nn===oldName){inp.value=oldName;return;}
+    const err=A.rename(oldName,nn);
+    if(err){showToast(err);inp.value=oldName;return;}
+    const m=members.find(x=>x.name===oldName);if(m)m.name=nn;
+    Object.values(schedule||{}).forEach(a=>(a||[]).forEach(s=>{if(s&&s.leader===oldName)s.leader=nn;}));
+    try{saveConfig();}catch(e){}
+    showToast('✓ '+oldName+' → '+nn+' (속초 앱 명단에도 반영)');renderAdmin();
+  };
+  window.bcEditNameH215=function(inp){if(!inp.hasAttribute('readonly'))return;inp.removeAttribute('readonly');inp.classList.add('editing');inp.focus();try{inp.setSelectionRange(0,inp.value.length);}catch(e){}};
+  window.renderAML=function(){
+    const el=document.getElementById('adminML');if(!el)return;
+    const sorted=[...members].sort((a,b)=>a.name.localeCompare(b.name,'ko'));
+    const P=sorted.filter(m=>m.role==='pioneer').length;
+    const row=(m,i)=>{const n=esc(m.name);return '<div class="bc-mr">'+
+      '<span class="bc-no">'+(i+1)+'</span>'+
+      '<span class="bc-nmw"><input class="bc-nm" value="'+n+'" data-old="'+n+'" readonly onclick="bcEditNameH215(this)" onkeydown="if(event.key===\'Enter\'){this.blur();}else if(event.key===\'Escape\'){this.value=this.dataset.old;this.blur();}" onblur="bcRenameH215(this)" aria-label="'+n+' 이름 (눌러서 고치기)">'+'</span>'+
+      '<input type="checkbox" '+(m.hasCar?'checked':'')+' onchange="bcAttrH215(\''+n+'\',\'hasCar\',this.checked)" aria-label="차량">'+
+      '<input type="checkbox" class="pio" '+(m.role==='pioneer'?'checked':'')+' onchange="bcAttrH215(\''+n+'\',\'pioneer\',this.checked)" aria-label="정규파이오니아">'+
+      '<input type="checkbox" '+(m.role!=='pioneer'?'checked':'')+' onchange="bcAttrH215(\''+n+'\',\'pub\',this.checked)" aria-label="전도인">'+
+      '<span class="bc-g"><button type="button" class="'+(m.gender==='M'?'on m':'')+'" onclick="bcAttrH215(\''+n+'\',\'gender\',\'M\')" aria-label="형제">형</button><button type="button" class="'+(m.gender==='F'?'on f':'')+'" onclick="bcAttrH215(\''+n+'\',\'gender\',\'F\')" aria-label="자매">자</button></span>'+
+      '</div>';};
+    el.innerHTML='<div class="bc-mtop"><span class="bc-total">총 <b>'+sorted.length+'</b>명</span><span>파이오니아 '+P+' · 전도인 '+(sorted.length-P)+' · 차량 '+sorted.filter(m=>m.hasCar).length+'</span><span id="bc-ml-saved"></span></div>'+
+      '<div class="bc-mr bc-mh"><span>번호</span><span>이름 (눌러서 고치기)</span><span>차량</span><span>파이오</span><span>전도인</span><span>형·자</span></div>'+
+      sorted.map(row).join('');
+  };
+};
+
+/* H215: 속초 앱에서 이름을 추가·삭제·변경하면 열려 있는 배차 화면에도 바로 반영 */
+(function bcNamesSyncH215(){
+  let A=null;try{A=window.parent&&window.parent.BAECHAR_API_H209;}catch(e){}
+  if(!A||!A.onNames||!window.BC||!window.BC.OK)return;
+  const off=A.onNames(()=>{try{
+    if(typeof members==='undefined'||typeof bcMergeMembers!=='function')return;
+    members=bcMergeMembers(members);syncCarsFromMembers();
+    if(window.BC.MODE==='admin')renderAdmin();else{try{renderM();}catch(e){}}
+  }catch(e){console.warn(e);}});
+  window.addEventListener('pagehide',()=>{try{off();}catch(e){}});
+})();

@@ -116,3 +116,38 @@ input[type=date],input[type=time],input[type=text],select{border:1.5px solid var
 #bc-roster-card .card-title>span:first-child{white-space:nowrap;}
 #bc-roster-card .bc-addbox{flex:1 1 auto;justify-content:flex-start;}
 @media (max-width:380px){.bc-rgrid{grid-template-columns:1fr;}}
+
+/* H215: 배차관리 기본 명단 — 번호·이름 칸·체크 */
+.bc-ml{max-height:none!important;border:none!important;background:transparent!important;}
+.bc-mtop{font-size:13px;color:#4E5968;margin:0 0 8px;display:flex;flex-wrap:wrap;gap:4px;align-items:center;}
+.bc-mtop b{color:#1B64DA;font-size:16px;}
+#bc-ml-saved{margin-left:auto;font-weight:800;color:#03A35A;}
+.bc-mr{display:grid;grid-template-columns:26px minmax(78px,1fr) 34px 44px 38px 86px;align-items:center;gap:4px;padding:6px 4px;border-bottom:1px solid #F2F4F6;}
+.bc-mr.bc-mh{font-size:10.5px;color:#8B95A1;font-weight:700;text-align:center;position:sticky;top:0;background:#fff;z-index:2;border-bottom:1px solid #E5E8EB;}
+.bc-mr.bc-mh span:nth-child(2){text-align:left;}
+.bc-no{font-size:12px;color:#8B95A1;font-weight:700;text-align:right;padding-right:2px;}
+.bc-nmw{display:flex;align-items:center;gap:3px;min-width:0;}
+.bc-nm{width:100%;min-width:0;white-space:nowrap;font-size:14px!important;font-weight:700;color:#191F28;padding:6px 8px!important;border:1.5px solid #E5E8EB!important;border-radius:10px!important;background:#F9FAFB!important;cursor:pointer;}
+.bc-nm.editing{border-color:#3182F6!important;background:#fff!important;cursor:text;}
+.bc-lead{font-style:normal;font-size:9.5px;font-weight:800;color:#1B64DA;background:#E8F3FF;border-radius:6px;padding:2px 4px;white-space:nowrap;}
+.bc-mr input[type=checkbox]{width:18px;height:18px;justify-self:center;accent-color:#3182F6;}
+.bc-mr input[type=checkbox].pio{accent-color:#2E7D32;}
+.bc-g{display:flex;border:1.5px solid #E5E8EB;border-radius:10px;overflow:hidden;}
+.bc-g button{flex:1;border:none;background:#F9FAFB;color:#8B95A1;font-size:11.5px;font-weight:800;padding:6px 0;cursor:pointer;}
+.bc-g button.on.m{background:#1E6FD9;color:#fff;}
+.bc-g button.on.f{background:#E0184A;color:#fff;}
+/* H215b: 좁은 관리자 화면에 맞춤 — 형/자 한 글자, 체크 칸 좁게, 인도자 꼬리표는 이름 칸 모서리 */
+.bc-mr{grid-template-columns:22px minmax(0,1fr) 30px 34px 34px 62px!important;gap:3px!important;padding:6px 2px!important;}
+.bc-mr.bc-mh{font-size:10px!important;}
+.bc-nmw{position:relative;}
+.bc-lead{position:absolute;top:-6px;right:-2px;font-size:8.5px!important;padding:1px 4px!important;border:1px solid #fff;z-index:1;}
+.bc-total{white-space:nowrap;margin-right:6px;}
+.bc-mtop>span{white-space:nowrap;}
+.bc-g button{font-size:12.5px!important;padding:6px 0!important;}
+/* H215c: 관리자 창 안쪽 여백을 줄여 이름 칸을 넓게 */
+#adminScreen.screen{padding:6px 4px 20px!important;}
+#adminScreen .card{padding:12px 8px!important;}
+.bc-mr{grid-template-columns:20px minmax(64px,1fr) 26px 30px 30px 56px!important;gap:3px!important;}
+.bc-mr input[type=checkbox]{width:17px;height:17px;}
+.bc-nm{padding:6px 6px!important;font-size:14px!important;}
+.bc-mr.bc-mh span:nth-child(2){white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}

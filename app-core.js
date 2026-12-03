@@ -9151,7 +9151,7 @@ function s12CurveH206(){const P=[[0,0],[186,80],[211,120],[227,160],[241,215],[2
    인도자·관리자: ☰ [🚗 배차] → 앱 안 전체 화면(배차 화면 바로, 인도자 = 로그인한 사람)
    관리자: 관리자 페이지 맨 아래 [🚗 배차관리] (원형 버튼 맨 끝)
    자료는 속초 앱 서버(baechar_*_v1), 명단은 속초 앱 전도인·인도자 */
-const BAECHAR_VER_H209='20261204-h214b';
+const BAECHAR_VER_H209='20261204-h215d';
 function canBaecharH209(){return S.role==='admin'||S.role==='leader';}
 function openBaecharH209(){
   if(!canBaecharH209()){toast('배차는 인도자·관리자만 열 수 있습니다.');return;}
@@ -9223,3 +9223,51 @@ window.BAECHAR_API_H209.cards=function(){
 
 /* H214: 배차관리를 열면 그 칸이 화면 맨 위에 오게(안에서 넘김) */
 (function(){const ap=applyAdminFocusH148;window.applyAdminFocusH148=applyAdminFocusH148=function(){const r=ap.apply(this,arguments);if(S.adminFocusH148==='baechar'){setTimeout(()=>{const sec=document.querySelector('#p-admin .adm-sec[data-admgroup="baechar"]');if(sec)sec.scrollIntoView({block:'start'});},80);}return r;};})();
+
+/* ===== H215: 사람 이름 바꾸기 — 속초 앱 명단(봉사자·인도자·연락처·봉사 기록)과 배차 명단을 함께. 어느 쪽에서 고쳐도 서로 반영 ===== */
+function renameBaecharCfgH215(oldName,newName){
+  try{
+    const raw=storageGet('baechar_config_v1');if(!raw)return;
+    const cfg=JSON.parse(raw);if(!cfg)return;let ch=false;
+    (cfg.members||[]).forEach(m=>{if(m&&m.name===oldName){m.name=newName;ch=true;}});
+    Object.values(cfg.schedule||{}).forEach(arr=>(arr||[]).forEach(s=>{if(s&&s.leader===oldName){s.leader=newName;ch=true;}}));
+    if(Array.isArray(cfg.roster)){cfg.roster=cfg.roster.map(n=>{if(n===oldName){ch=true;return newName;}return n;});}
+    if(ch)storageSet('baechar_config_v1',JSON.stringify(cfg));
+  }catch(e){console.warn('[H215] 배차 명단 이름 바꾸기 실패',e);}
+}
+function renamePersonH215(oldName,newName){
+  oldName=String(oldName||'').trim();newName=String(newName||'').trim();
+  if(!newName)return '이름을 입력하세요.';
+  if(newName===oldName)return '';
+  const inVol=(S.volunteers||[]).includes(oldName),inLead=(S.leaders||[]).some(l=>l.name===oldName);
+  if(!inVol&&!inLead)return '속초 앱 명단에 없는 이름입니다.';
+  if((S.volunteers||[]).includes(newName)||(S.leaders||[]).some(l=>l.name===newName))return '이미 있는 이름입니다.';
+  if(inVol){
+    S.volunteers=S.volunteers.map(v=>v===oldName?newName:v);
+    if(S.contacts&&S.contacts[oldName]){S.contacts[newName]=S.contacts[oldName];delete S.contacts[oldName];persistContacts();}
+    (S.records||[]).forEach(r=>{if(r.volunteer===oldName)r.volunteer=newName;});
+    persistVolunteers();persistRecords();
+  }
+  if(inLead){S.leaders.forEach(l=>{if(l.name===oldName)l.name=newName;});persistLeaders();}
+  renameBaecharCfgH215(oldName,newName);
+  try{renderVolList();}catch(e){}try{fillSel();}catch(e){}try{renderLeaderList();}catch(e){}try{fillSelForRole('leader');}catch(e){}
+  return '';
+}
+window.BAECHAR_API_H209.rename=(o,n)=>renamePersonH215(o,n);
+window.BAECHAR_API_H209.isLeader=n=>(S.leaders||[]).some(l=>l.name===n);
+(function hookRenameH215(){
+  // 속초 앱(관리자 봉사자·인도자 명단)에서 고쳐도 배차 명단과 다른 명단에 반영
+  const ev=editVol;window.editVol=editVol=function(oldName){const before=[...S.volunteers];const r=ev.apply(this,arguments);
+    const nn=S.volunteers.find(v=>!before.includes(v));if(nn&&!S.volunteers.includes(oldName)){if((S.leaders||[]).some(l=>l.name===oldName)){S.leaders.forEach(l=>{if(l.name===oldName)l.name=nn;});persistLeaders();try{renderLeaderList();fillSelForRole('leader');}catch(e){}}renameBaecharCfgH215(oldName,nn);}return r;};
+  const el=editLeader;window.editLeader=editLeader=function(i){const l=S.leaders[i];const oldName=l&&l.name;const r=el.apply(this,arguments);
+    const nn=S.leaders[i]&&S.leaders[i].name;if(oldName&&nn&&nn!==oldName){if(S.volunteers.includes(oldName)&&!S.volunteers.includes(nn)){S.volunteers=S.volunteers.map(v=>v===oldName?nn:v);if(S.contacts&&S.contacts[oldName]){S.contacts[nn]=S.contacts[oldName];delete S.contacts[oldName];persistContacts();}(S.records||[]).forEach(x=>{if(x.volunteer===oldName)x.volunteer=nn;});persistVolunteers();persistRecords();try{renderVolList();fillSel();}catch(e){}}renameBaecharCfgH215(oldName,nn);}return r;};
+})();
+
+/* H215: 속초 앱 명단(봉사자·인도자)이 바뀌면 열린 배차 화면에 알림(추가·삭제·이름 변경, 다른 기기 변경 포함) */
+(function(){
+  const subs=new Set();let t=0;const fire=()=>{clearTimeout(t);t=setTimeout(()=>subs.forEach(cb=>{try{cb();}catch(e){}}),80);};
+  window.BAECHAR_API_H209.onNames=cb=>{subs.add(cb);return ()=>subs.delete(cb);};
+  const pv=persistVolunteers;window.persistVolunteers=persistVolunteers=function(){const r=pv.apply(this,arguments);fire();return r;};
+  const pl=persistLeaders;window.persistLeaders=persistLeaders=function(){const r=pl.apply(this,arguments);fire();return r;};
+  const rr=_reloadAfterRemoteChangeH105;window._reloadAfterRemoteChangeH105=_reloadAfterRemoteChangeH105=function(key){const r=rr.apply(this,arguments);if(key==='sokcho_volunteers'||key==='sokcho_leaders')setTimeout(fire,300);return r;};
+})();
