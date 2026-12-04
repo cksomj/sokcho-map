@@ -2382,3 +2382,11 @@ html.baechar-open-h209 .menu-toggle-btn,html.baechar-open-h209 .adm-fab-stack,ht
 .close-app-btn-h231 svg{width:17px;height:17px;color:#F04452;}
 #scr-login.active .close-app-btn-h231{display:flex;}
 .close-app-btn-h231:active{transform:scale(.96);}
+
+/* H232: [앱 끄기] 위 가운데 큰 안내 */
+.close-hint-h232{position:fixed;left:50%;bottom:calc(76px + env(safe-area-inset-bottom));transform:translateX(-50%) translateY(8px);z-index:61;width:max-content;max-width:calc(100vw - 32px);background:#191F28;color:#fff;border-radius:18px;padding:16px 22px;text-align:center;box-shadow:0 10px 30px rgba(0,0,0,.28);opacity:0;pointer-events:none;transition:opacity .2s,transform .2s;}
+.close-hint-h232.on{opacity:1;transform:translateX(-50%) translateY(0);pointer-events:auto;}
+.close-hint-h232 b{display:block;font-size:20px;line-height:1.4;font-weight:800;}
+.close-hint-h232 span{display:block;margin-top:6px;font-size:14px;color:#B0B8C1;font-weight:600;}
+.close-hint-h232::after{content:'';position:absolute;left:50%;bottom:-8px;transform:translateX(-50%);border:8px solid transparent;border-bottom:0;border-top-color:#191F28;}
+#scr-login:not(.active) .close-hint-h232{display:none;}

@@ -9436,6 +9436,8 @@ function openSearchHitH220(k,id){
   });
   window.backStepH221=stepBack;
   window.askExitH229=askExit; // H229: [앱 나가기] 버튼도 같은 물음·나가기
+  // H232: 로그아웃하면 쌓아 둔 기록을 걷어 낸다 → 선택 화면에서 폰 뒤로가기 한 번에 앱이 닫힘
+  window.unwindHistoryH232=()=>{const d=depthH227;depthH227=0;if(d<=0)return;const was=exiting;exiting=true;try{history.go(-d);}catch(e){}setTimeout(()=>{exiting=was&&exiting;if(!was)exiting=false;},700);};
   if(document.readyState==='complete')arm();else window.addEventListener('load',arm);
   // H227: 안드로이드 크롬은 '화면을 누르기 전에' 넣은 기록을 뒤로가기에서 건너뛴다(그래서 묻지 않고 바로 나갔다).
   // 그래서 화면을 누를 때(사용자 동작 중) 기록을 4칸까지 미리 채워 둔다 → 화면을 안 누르고 뒤로가기를 여러 번 눌러도 한 칸씩 받는다.
@@ -9535,3 +9537,20 @@ function closeAppNowH231(){
     b.addEventListener('click',closeAppNowH231);scr.appendChild(b);}
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',setup);else setup();
 })();
+
+/* ===== H232: [앱 끄기]로 닫히지 않으면(브라우저가 막음) 버튼 바로 위 화면 가운데에 큰 글씨 안내 ===== */
+function showCloseHintH232(){
+  let h=document.getElementById('close-hint-h232');
+  if(!h){h=document.createElement('div');h.id='close-hint-h232';h.className='close-hint-h232';
+    h.innerHTML='<b>폰의 뒤로가기 버튼을 누르면<br>앱이 닫힙니다</b><span>화면 아래 ◁ 또는 ← 버튼</span>';
+    h.addEventListener('click',()=>h.classList.remove('on'));(document.getElementById('scr-login')||document.body).appendChild(h);}
+  h.classList.add('on');clearTimeout(h.__t);h.__t=setTimeout(()=>h.classList.remove('on'),8000);
+}
+window.closeAppNowH231=closeAppNowH231=function(){
+  if(/KAKAOTALK/i.test(navigator.userAgent)){try{location.href='kakaotalk://inappbrowser/close';}catch(e){}}
+  try{window.close();}catch(e){}
+  setTimeout(()=>{if(document.visibilityState==='hidden')return;showCloseHintH232();},450);
+};
+(function(){const b=document.getElementById('close-app-btn-h231');if(b){const nb=b.cloneNode(true);nb.addEventListener('click',()=>closeAppNowH231());b.replaceWith(nb);}})();
+
+(function(){const lo=doLogout;window.doLogout=doLogout=function(){const r=lo.apply(this,arguments);try{window.unwindHistoryH232&&window.unwindHistoryH232();}catch(e){}return r;};})(); // H232
