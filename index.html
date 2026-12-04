@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <title>조양회중 구역관리 Ver.1</title>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css"><!-- H150: 가독성 좋은 한글 글꼴 -->
-<link rel="stylesheet" href="styles.css?v=20261205-h227-seedoff">
+<link rel="stylesheet" href="styles.css?v=20261205-h228-schedbtn">
 <script src="https://dapi.kakao.com/v2/maps/sdk.js?appkey=4b2b3621b70e928f0a40b7bb1aef8f20&libraries=services"></script>
 </head>
 <body>
@@ -407,6 +407,7 @@
               <button class="mbtn" onclick="zoomHomeMap(1)">＋ 지도 확대</button>
               <button class="mbtn" onclick="zoomHomeMap(-1)">－ 지도 축소</button>
               <button class="mbtn" id="loc-btn-home" onclick="toggleLocateH168('home')">📍 내 위치</button>
+              <button class="mbtn sched-home-h228 hide" id="sched-btn-home-h228" onclick="openSchedH223()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>시간표</button><!-- H228: 전도인 홈에 시간표 바로 -->
               <button class="mbtn" onclick="toggleHomeWide()" id="home-wide-btn">⛶ 크게 보기</button>
             </div>
             <!-- 필터 칩 -->
@@ -1067,6 +1068,6 @@
 <script src="https://www.gstatic.com/firebasejs/12.18.0/firebase-firestore-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/12.18.0/firebase-auth-compat.js"></script>
 <script src="firebase_config.js?v=20260831-h74-anon-auth"></script>
-<script src="app.js?v=20261205-h227-seedoff"></script>
+<script src="app.js?v=20261205-h228-schedbtn"></script>
 </body>
 </html>

@@ -9471,3 +9471,10 @@ function closeSchedH223(){const ov=document.getElementById('sched-ov-h223');if(o
     const t=document.getElementById('t-sched-h223');if(t)t.classList.toggle('hide',S.role!=='volunteer');
   }catch(e){console.warn('[H225]',e);}
 })();
+
+/* ===== H228: 전도인 홈 지도 왼쪽 위([앱 나가기]·[내 위치] 아래)에 [📅 시간표] 버튼을 바로 보이게 ===== */
+function syncSchedHomeBtnH228(){const b=document.getElementById('sched-btn-home-h228');if(b)b.classList.toggle('hide',S.role!=='volunteer');}
+(function(){
+  const f0=finishLogin;window.finishLogin=finishLogin=function(){const r=f0.apply(this,arguments);try{syncSchedHomeBtnH228();}catch(e){}return r;};
+  try{if(S.role)syncSchedHomeBtnH228();}catch(e){} // 자동 로그인으로 이미 들어온 경우
+})();

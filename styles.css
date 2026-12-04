@@ -2371,3 +2371,8 @@ html.baechar-open-h209 .menu-toggle-btn,html.baechar-open-h209 .adm-fab-stack,ht
 .sc-slot b .ap{width:2.3em;}
 .sc-slot b .tm{width:3.1em;text-align:right;}
 .sc-slot em{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+
+/* H228: 전도인 홈 [시간표] 버튼 */
+.sched-home-h228.hide{display:none!important;}
+.sched-home-h228{display:flex;align-items:center;gap:6px;}
+.sched-home-h228 svg{width:18px;height:18px;color:#3182F6;flex-shrink:0;}
