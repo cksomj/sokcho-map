@@ -9517,3 +9517,21 @@ window.isLeaderLockedFor=isLeaderLockedFor=function(name){
   setInterval(beat,5*60*1000);
   document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')beat();});
 })();
+
+/* ===== H231: 로그인(전도인·인도자·관리자 고르기) 화면 우측 하단 [앱 끄기]
+   - 카카오톡 안에서 열었으면 카카오톡 창 닫기
+   - 그 밖에는 창 닫기를 시도(처음 연 화면이면 대개 닫힘)
+   - 브라우저가 막으면: 앞 페이지가 있으면 그리로, 없으면 "폰의 뒤로가기를 누르면 닫힙니다" 안내 ===== */
+function closeAppNowH231(){
+  if(/KAKAOTALK/i.test(navigator.userAgent)){try{location.href='kakaotalk://inappbrowser/close';}catch(e){}}
+  try{window.close();}catch(e){}
+  setTimeout(()=>{if(document.visibilityState==='hidden')return;try{if(history.length>1)history.back();}catch(e){}},300);
+  setTimeout(()=>{if(document.visibilityState==='hidden')return;try{toast('폰의 뒤로가기 버튼을 누르면 앱이 닫힙니다.');}catch(e){}},900);
+}
+(function(){
+  function setup(){const scr=document.getElementById('scr-login');if(!scr||document.getElementById('close-app-btn-h231'))return;
+    const b=document.createElement('button');b.type='button';b.id='close-app-btn-h231';b.className='close-app-btn-h231';
+    b.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v8"/><path d="M6.3 6.8a8 8 0 1 0 11.4 0"/></svg>앱 끄기';
+    b.addEventListener('click',closeAppNowH231);scr.appendChild(b);}
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',setup);else setup();
+})();
