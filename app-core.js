@@ -3545,7 +3545,7 @@ function finishLogin(opts={}){
   } else if(S.role==='leader'){
     document.getElementById('t-map').classList.add('hide');
     document.getElementById('t-home').classList.remove('hide'); // H162: 인도자도 모드와 상관없이 전도인과 같은 홈(구역 목록·지도보기)
-    document.getElementById('t-route').classList.remove('hide');
+    document.getElementById('t-route').classList.add('hide'); // H222: 인도자 '목록' 탭은 홈 구역 목록과 같아서 숨김(봉사 시작 화면은 그대로 씀)
     document.getElementById('t-monitor').classList.remove('hide');
     document.getElementById('t-record').classList.add('hide');
     // 함께봉사 모드면 위치공유 시작 (봉사자 현황에 포함)
@@ -9295,3 +9295,126 @@ function flushBaecharH219(){
   const wn=_writeToFirestoreNowH105;window._writeToFirestoreNowH105=_writeToFirestoreNowH105=function(key){_baecharPendingH219.delete(key);return wn.apply(this,arguments);};
 })();
 (function(){const m0=manualSyncNowH119;window.manualSyncNowH119=manualSyncNowH119=function(){try{flushBaecharH219();}catch(e){}return m0.apply(this,arguments);};})();
+
+/* ===== H220: 홈 구역 목록 검색칸 [검색] 버튼 — 카드번호(예: 1001-2, #4001, 아파트 카드 번호)로 찾아서 바로 그 카드를 연다 =====
+   전에는 글자를 넣어도 주택·상가·아파트·인터폰 칸이 접혀 있어 아무것도 보이지 않았다. */
+function homeCardSearchH220(){
+  const inp=document.getElementById('home-zone-search');if(!inp)return;
+  const raw=inp.value.trim();const box=document.getElementById('home-search-res-h220');
+  if(!raw){if(box)box.innerHTML='';toast('카드번호를 입력하세요.');return;}
+  const q=raw.replace(/^#/,'').replace(/\s+/g,'').toLowerCase();
+  const lm=zoneGroupLabelMap();const items=[];
+  S.zones.forEach(z=>{const lab=(lm[z.id]||('#'+z.id)).replace(/^#/,'').toLowerCase();
+    const exact=lab===q||String(z.id)===q;const part=!exact&&(lab.includes(q)||displayZoneNameCleaned(z.name).toLowerCase().includes(raw.toLowerCase()));
+    if(exact||part)items.push({k:'z',id:z.id,exact,label:lm[z.id]||('#'+z.id),name:displayZoneNameCleaned(z.name),kind:z.type==='commercial'?'상가':'주택'});});
+  try{loadApartmentCards();}catch(e){}
+  (S.apartmentCards||[]).forEach(c=>{const num=String(c.number==null?'':c.number).toLowerCase();
+    const exact=num===q;const nm=String(c.name||'');const part=!exact&&((num&&num.includes(q))||nm.toLowerCase().includes(raw.toLowerCase()));
+    if(exact||part)items.push({k:'a',id:c.id,exact,label:'#'+c.number,name:aptCardDisplayName(nm),kind:isInterphoneCard(c)?'인터폰':'아파트'});});
+  const ex=items.filter(i=>i.exact);
+  try{inp.blur();}catch(e){}
+  if(ex.length===1){if(box)box.innerHTML='';openSearchHitH220(ex[0].k,ex[0].id);return;}
+  const list=(ex.length?ex:items).slice(0,40);
+  if(!box)return;
+  if(!list.length){box.innerHTML='<div class="hsr-empty-h220">"'+esc(raw)+'" 카드를 찾지 못했습니다.</div>';return;}
+  box.innerHTML='<div class="hsr-head-h220">찾은 카드 '+list.length+'개 · 누르면 열립니다<button type="button" onclick="clearHomeCardSearchH220()">닫기</button></div>'+
+    list.map(i=>`<button type="button" class="hsr-item-h220" onclick="openSearchHitH220('${i.k}',${i.id})"><b>${esc(i.label)}</b><span>${esc(i.name)}</span><em>${i.kind}</em></button>`).join('');
+}
+function clearHomeCardSearchH220(){const box=document.getElementById('home-search-res-h220');if(box)box.innerHTML='';}
+function openSearchHitH220(k,id){
+  clearHomeCardSearchH220();
+  const inp=document.getElementById('home-zone-search');if(inp)inp.value='';
+  if(k==='z'){
+    try{selectHomeZone(id);}catch(e){}
+    const z=S.zones.find(x=>x.id===id);
+    if(z&&z.type!=='commercial'){homeResFilter='all';document.querySelectorAll('#home-res-section .chip').forEach((c,i)=>c.classList.toggle('on',i===0));}
+    if(z&&z.type==='commercial'&&typeof homeComFilter!=='undefined'){homeComFilter='all';document.querySelectorAll('#home-com-section .chip').forEach((c,i)=>c.classList.toggle('on',i===0));}
+    openHomeZoneCardH158(id);return;
+  }
+  const c=(S.apartmentCards||[]).find(x=>x.id===id);if(!c)return;
+  const isInt=isInterphoneCard(c);
+  const panel=document.getElementById('home-list-panel');
+  if(panel&&panel.classList.contains('home-list-collapsed'))toggleHomeListPanel();
+  const body=document.getElementById(isInt?'home-int-body':'home-apt-body');
+  if(body&&body.classList.contains('hide')){if(isInt)toggleHomeInterphoneSection();else toggleHomeApartmentSection();}
+  const first=document.querySelector((isInt?'#home-int-section':'#home-apt-section')+' .chip');
+  if(isInt)setHomeIntFilter('all',first);else setHomeAptFilter('all',first);
+  setTimeout(()=>{try{selectHomeApartmentCard(id);}catch(e){}
+    const el=document.getElementById('home-apt-card-item-'+id);
+    if(el){el.scrollIntoView({block:'center'});el.classList.add('flash-h145');setTimeout(()=>el.classList.remove('flash-h145'),1800);}
+    [350,800].forEach(t=>setTimeout(()=>{const e2=document.getElementById('home-apt-card-item-'+id);if(e2)e2.scrollIntoView({block:'center'});},t));},150); // 목록이 다시 그려진 뒤 한 번 더 가운데로
+}
+(function setupHomeSearchBtnH220(){
+  function setup(){
+    const inp=document.getElementById('home-zone-search');if(!inp||inp.__h220)return;inp.__h220=true;
+    const wrap=inp.parentElement;
+    wrap.querySelectorAll('span').forEach(s=>{if(/🔍/.test(s.textContent))s.style.display='none';});
+    inp.setAttribute('enterkeyhint','search');inp.placeholder='카드번호 또는 구역 이름';
+    inp.classList.add('hs-inp-h220');
+    const b=document.createElement('button');b.type='button';b.className='hs-btn-h220';b.id='home-search-btn-h220';
+    b.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.6-3.6"/></svg>검색';
+    b.addEventListener('pointerdown',e=>e.preventDefault());
+    b.addEventListener('click',e=>{e.preventDefault();e.stopPropagation();homeCardSearchH220();});
+    wrap.appendChild(b);
+    inp.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();homeCardSearchH220();}});
+    inp.addEventListener('input',()=>{if(!inp.value.trim())clearHomeCardSearchH220();});
+    const box=document.createElement('div');box.id='home-search-res-h220';box.className='hsr-h220';
+    wrap.insertAdjacentElement('afterend',box);
+  }
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',setup);else setup();
+})();
+
+/* ===== H221: 폰 뒤로가기(나가기) 버튼 — 한 단계씩 이전으로, 홈에서 누르면 "앱을 나가시겠습니까?" → [예]일 때만 앱에서 나감 =====
+   전에는 기록(history)을 전혀 쓰지 않아 뒤로가기를 누르면 바로 앱에서 빠져나갔다. */
+(function backButtonH221(){
+  const on=id=>{const e=document.getElementById(id);return !!(e&&e.classList.contains('on'));};
+  let exiting=false;
+  function arm(){try{if(!(history.state&&history.state.h221))history.pushState({h221:1},'');}catch(e){}}
+  function curTab(){const p=document.querySelector('.page.on');return p?p.id.replace(/^p-/,''):'';}
+  function homeTab(){return S.role==='admin'?'admin':'home';}
+  // 한 단계 뒤로. 할 일이 있었으면 true
+  function stepBack(){
+    if(on('app-confirm-modal')){closeAppConfirm(false);return true;}
+    const modals=[['pause-note-modal',()=>closePauseNote()],['zone-number-modal',()=>closeZoneNumberModal()],['apt-order-modal',()=>closeAptOrderBoxH152()],['pin-ask-modal',()=>closePinAskH175()],['dis-setup-modal',()=>closeDisabledSetupH163()],['s12-viewer',()=>closeS12Viewer()],['s13-viewer',()=>closeS13Viewer()]];
+    for(const [id,fn] of modals){if(on(id)){try{fn();}catch(e){}return true;}}
+    if(document.getElementById('baechar-ov-h209')){closeBaecharH209();return true;}
+    const sf=document.getElementById('svc-fullscreen'),af=document.getElementById('apt-svc-fullscreen');
+    if((sf&&sf.style.display!=='none'&&sf.style.display!=='')||(af&&af.style.display!=='none'&&af.style.display!=='')){toast('봉사 중입니다. 화면의 [일시정지]·[완료] 버튼으로 나가 주세요.');return true;}
+    const bar=document.getElementById('tabbar');if(bar&&bar.classList.contains('menu-open')){closeMainMenu();return true;}
+    const zs=document.getElementById('zsheet');if(zs&&zs.classList.contains('open')){closeSheet();return true;}
+    const ms=document.getElementById('mobile-search-wrap');if(ms&&ms.style.display!=='none'){closeMobileSearch();return true;}
+    const hr=document.getElementById('home-search-res-h220');if(hr&&hr.innerHTML.trim()){clearHomeCardSearchH220();return true;}
+    const sd=document.getElementById('side-zone-detail');if(sd&&sd.style.display==='block'){closeSideDetail();return true;}
+    const login=document.getElementById('scr-login');if(login&&login.offsetParent!==null)return false;
+    const t=curTab();
+    if(t==='home'){
+      if(S.undoneModeH178){closeUndoneH178();return true;}
+      const panel=document.getElementById('home-list-panel');
+      if(panel&&!panel.classList.contains('home-list-collapsed')){toggleHomeListPanel();return true;}
+    }
+    if(t&&t!==homeTab()&&document.getElementById('p-'+homeTab())){goTab(homeTab());return true;}
+    return false;
+  }
+  // 홈에서: 기록을 다시 걸지 않은 채 묻는다. [아니오]면 다시 걸고, [예]면 앱을 닫는다(닫히지 않는 환경이면 이전 페이지로).
+  // 묻는 창이 떠 있을 때 뒤로가기를 한 번 더 누르면 그대로 나간다(두 번 누르면 나가기).
+  function askExit(){
+    let decided=false;
+    const go=()=>{decided=true;exiting=true;try{window.close();}catch(e){}
+      setTimeout(()=>{try{history.back();}catch(e){}},150);
+      setTimeout(()=>{exiting=false;toast('뒤로가기를 한 번 더 누르면 앱이 닫힙니다.');},900);};
+    const m=document.getElementById('app-confirm-modal');
+    if(typeof showAppConfirm==='function'&&m){
+      showAppConfirm('앱을 나가시겠습니까?','[예]를 누르면 앱에서 나갑니다.','예',go);
+      const ob=new MutationObserver(()=>{if(!m.classList.contains('on')){ob.disconnect();if(!decided)arm();}});
+      ob.observe(m,{attributes:true,attributeFilter:['class']});
+    }else{if(confirm('앱을 나가시겠습니까?'))go();else arm();}
+  }
+  window.addEventListener('popstate',()=>{
+    if(exiting)return;
+    let did=false;try{did=stepBack();}catch(e){console.warn('[H221]',e);}
+    if(did)arm(); // 다음 뒤로가기도 받을 수 있게 다시 걸어 둠
+    else askExit();
+  });
+  window.backStepH221=stepBack;
+  if(document.readyState==='complete')arm();else window.addEventListener('load',arm);
+})();
