@@ -9408,12 +9408,15 @@ function openSearchHitH220(k,id){
   // 묻는 창이 떠 있을 때 뒤로가기를 한 번 더 누르면 그대로 나간다(두 번 누르면 나가기).
   function askExit(){
     let decided=false;
-    const go=()=>{decided=true;exiting=true;try{window.close();}catch(e){}
-      setTimeout(()=>{try{history.go(-(depthH227+1));}catch(e){}},150);
-      setTimeout(()=>{exiting=false;toast('뒤로가기를 한 번 더 누르면 앱이 닫힙니다.');},900);};
+    const go=()=>{decided=true;exiting=true;
+      try{exitCleanupH229();}catch(e){}
+      // H229: 정리(인도 중 표시 지우기 등)가 서버로 나갈 시간을 조금 준 뒤 닫는다
+      setTimeout(()=>{try{window.close();}catch(e){}},500);
+      setTimeout(()=>{try{history.go(-(depthH227+1));}catch(e){}},650);
+      setTimeout(()=>{exiting=false;toast('뒤로가기를 한 번 더 누르면 앱이 닫힙니다.');},1500);};
     const m=document.getElementById('app-confirm-modal');
     if(typeof showAppConfirm==='function'&&m){
-      showAppConfirm('앱을 나가시겠습니까?','[예]를 누르면 앱에서 나갑니다.','예',go);
+      showAppConfirm('앱을 나가시겠습니까?','[예]를 누르면 로그아웃하고 앱에서 나갑니다.','예',go);
       const ob=new MutationObserver(()=>{if(!m.classList.contains('on')){ob.disconnect();if(!decided)arm();}});
       ob.observe(m,{attributes:true,attributeFilter:['class']});
     }else{if(confirm('앱을 나가시겠습니까?'))go();else arm();}
@@ -9426,6 +9429,7 @@ function openSearchHitH220(k,id){
     else askExit();
   });
   window.backStepH221=stepBack;
+  window.askExitH229=askExit; // H229: [앱 나가기] 버튼도 같은 물음·나가기
   if(document.readyState==='complete')arm();else window.addEventListener('load',arm);
   // H227: 안드로이드 크롬은 '화면을 누르기 전에' 넣은 기록을 뒤로가기에서 건너뛴다(그래서 묻지 않고 바로 나갔다).
   // 그래서 화면을 누를 때(사용자 동작 중) 기록을 4칸까지 미리 채워 둔다 → 화면을 안 누르고 뒤로가기를 여러 번 눌러도 한 칸씩 받는다.
@@ -9477,4 +9481,33 @@ function syncSchedHomeBtnH228(){const b=document.getElementById('sched-btn-home-
 (function(){
   const f0=finishLogin;window.finishLogin=finishLogin=function(){const r=f0.apply(this,arguments);try{syncSchedHomeBtnH228();}catch(e){}return r;};
   try{if(S.role)syncSchedHomeBtnH228();}catch(e){} // 자동 로그인으로 이미 들어온 경우
+})();
+
+/* ===== H229: [앱 나가기] — 전에는 로그아웃만 하고 이름 고르는 첫 화면에 머물렀다. 이제 폰 뒤로가기와 같이
+   "앱을 나가시겠습니까?" → [예]면 로그아웃(인도 중 표시·위치 공유·자동 로그인 정리)한 뒤 앱을 닫는다.
+   다음에 열면 이름 고르는 첫 화면부터. ===== */
+function exitCleanupH229(){
+  try{if(S.role)doLogout();}catch(e){console.warn('[H229]',e);}
+}
+window.appExitH189=appExitH189=function(){
+  if(S.admHomeH197){closeAdminHomeH197();goTab('admin');return;} // H197: 관리자 홈 보기 중이면 관리자 페이지로(전과 같게)
+  if(typeof window.askExitH229==='function')window.askExitH229();
+  else{if(confirm('앱을 나가시겠습니까?')){exitCleanupH229();try{window.close();}catch(e){}}}
+};
+
+/* ===== H229-2: 인도자 "인도 중" 잠금 — 폰이 꺼지거나 앱을 그냥 닫아 잠금이 남아도 오래 막지 않게
+   - 같은 인도자는 언제든 다시 들어온다(원래부터, 잠금은 '다른' 인도자만 막음).
+   - 앱이 열려 있는 동안 5분마다 잠금 시각을 새로 적는다.
+   - 30분 넘게 새로 적히지 않은 잠금은 풀린 것으로 본다(전에는 8시간). ===== */
+window.isLeaderLockedFor=isLeaderLockedFor=function(name){
+  const lock=getLeaderLock();
+  if(!lock||!lock.name)return false;
+  if(Date.now()-(lock.ts||0)>30*60*1000){clearLeaderLock();return false;}
+  return lock.name!==name;
+};
+(function leaderLockHeartbeatH229(){
+  const beat=()=>{try{if(S.role!=='leader'||!S.user||document.visibilityState!=='visible')return;
+    const l=getLeaderLock();if(!l||l.name===S.user)setLeaderLock(S.user);}catch(e){}};
+  setInterval(beat,5*60*1000);
+  document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')beat();});
 })();
