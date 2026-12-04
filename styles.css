@@ -2364,3 +2364,10 @@ html.baechar-open-h209 .menu-toggle-btn,html.baechar-open-h209 .adm-fab-stack,ht
 .sc-slot em{font-style:normal;color:#3182F6;font-weight:700;}
 .sc-slot em.none{color:#B0B8C1;font-weight:600;}
 .sc-none{font-size:13.5px;color:#B0B8C1;}
+
+/* H226: 시간표 시간 칸 맞춤(오전/오후·시각 폭 고정, 숫자 같은 폭) */
+.sc-slot{flex-wrap:nowrap!important;}
+.sc-slot b{display:inline-flex;flex:0 0 auto;font-variant-numeric:tabular-nums;}
+.sc-slot b .ap{width:2.3em;}
+.sc-slot b .tm{width:3.1em;text-align:right;}
+.sc-slot em{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}

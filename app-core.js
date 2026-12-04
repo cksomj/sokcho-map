@@ -9151,7 +9151,7 @@ function s12CurveH206(){const P=[[0,0],[186,80],[211,120],[227,160],[241,215],[2
    인도자·관리자: ☰ [🚗 배차] → 앱 안 전체 화면(배차 화면 바로, 인도자 = 로그인한 사람)
    관리자: 관리자 페이지 맨 아래 [🚗 배차관리] (원형 버튼 맨 끝)
    자료는 속초 앱 서버(baechar_*_v1), 명단은 속초 앱 전도인·인도자 */
-const BAECHAR_VER_H209='20261205-h225';
+const BAECHAR_VER_H209='20261205-h226';
 function canBaecharH209(){return S.role==='admin'||S.role==='leader';}
 function openBaecharH209(){
   if(!canBaecharH209()){toast('배차는 인도자·관리자만 열 수 있습니다.');return;}
@@ -9427,7 +9427,7 @@ function openSearchHitH220(k,id){
 /* ===== H223: 전도인 "📅 시간표" — 관리자가 배차관리에서 정한 요일별 봉사 시간·인도자를 보기만(서버 문서 1개만 읽음) ===== */
 function schedHtmlH223(sch){
   const DAYS=['일','월','화','수','목','금','토'];const today=new Date().getDay();
-  const fmt=t=>{const m=/^(\d{1,2}):(\d{2})/.exec(String(t||''));if(!m)return esc(String(t||''));const h=+m[1];return (h<12?'오전 ':'오후 ')+((h%12)||12)+':'+m[2];};
+  const fmt=t=>{const m=/^(\d{1,2}):(\d{2})/.exec(String(t||''));if(!m)return esc(String(t||''));const h=+m[1];return '<span class="ap">'+(h<12?'오전':'오후')+'</span><span class="tm">'+((h%12)||12)+':'+m[2]+'</span>';};
   return [1,2,3,4,5,6,0].map(i=>{const day=DAYS[i];const sl=((sch&&sch[day])||[]).slice().sort((a,b)=>String(a.time).localeCompare(String(b.time)));
     const body=sl.length?sl.map(s=>`<span class="sc-slot"><b>${fmt(s.time)}</b>${s.leader?`<em>인도 ${esc(s.leader)}</em>`:'<em class="none">인도자 미지정</em>'}</span>`).join(''):'<span class="sc-none">모임 없음</span>';
     return `<div class="sc-row${i===today?' on':''}"><span class="sc-day">${day}요일${i===today?'<i>오늘</i>':''}</span><span class="sc-body">${body}</span></div>`;}).join('');

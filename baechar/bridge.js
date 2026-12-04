@@ -378,7 +378,7 @@ try{localStorage.removeItem('bc_roster_v1');}catch(e){} // H219: 예전(H212) �
   if(!window.BC||!window.BC.OK||window.BC.MODE==='admin')return;
   const DAYS=['일','월','화','수','목','금','토'];
   const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-  const fmt=t=>{const m=/^(\d{1,2}):(\d{2})/.exec(String(t||''));if(!m)return esc(t);const h=+m[1];return (h<12?'오전 ':'오후 ')+((h%12)||12)+':'+m[2];};
+  const fmt=t=>{const m=/^(\d{1,2}):(\d{2})/.exec(String(t||''));if(!m)return esc(t);const h=+m[1];return '<span class="ap">'+(h<12?'오전':'오후')+'</span><span class="tm">'+((h%12)||12)+':'+m[2]+'</span>';};
   window.bcRenderSchedH223=function(){
     const sc=document.getElementById('appScreen');if(!sc)return;
     let box=document.getElementById('bc-sched-h223');

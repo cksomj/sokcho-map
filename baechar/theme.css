@@ -195,3 +195,10 @@ input[type=date],input[type=time],input[type=text],select{border:1.5px solid var
 /* H225: 저장 상태 */
 #bc-upd-h219.pend{color:#B25E09;background:#FFF4E5;border-color:#FAC775;}
 #bc-upd-h219.adm{margin-left:8px;vertical-align:middle;display:inline-block;}
+
+/* H226: 시간표 시간 칸 맞춤 */
+.bc-sched-h223 .bs-slot{flex-wrap:nowrap!important;}
+.bc-sched-h223 .bs-slot b{display:inline-flex;flex:0 0 auto;font-variant-numeric:tabular-nums;}
+.bc-sched-h223 .bs-slot b .ap{width:2.3em;}
+.bc-sched-h223 .bs-slot b .tm{width:3.1em;text-align:right;}
+.bc-sched-h223 .bs-slot em{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
