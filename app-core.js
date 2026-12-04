@@ -9151,7 +9151,7 @@ function s12CurveH206(){const P=[[0,0],[186,80],[211,120],[227,160],[241,215],[2
    인도자·관리자: ☰ [🚗 배차] → 앱 안 전체 화면(배차 화면 바로, 인도자 = 로그인한 사람)
    관리자: 관리자 페이지 맨 아래 [🚗 배차관리] (원형 버튼 맨 끝)
    자료는 속초 앱 서버(baechar_*_v1), 명단은 속초 앱 전도인·인도자 */
-const BAECHAR_VER_H209='20261205-h223';
+const BAECHAR_VER_H209='20261205-h225';
 function canBaecharH209(){return S.role==='admin'||S.role==='leader';}
 function openBaecharH209(){
   if(!canBaecharH209()){toast('배차는 인도자·관리자만 열 수 있습니다.');return;}
@@ -9190,7 +9190,7 @@ window.BAECHAR_API_H209={
   role:()=>S.role, user:()=>S.user,
   names:()=>{const nm=x=>typeof x==='string'?x:(x&&x.name)||'';return [...new Set([...(S.volunteers||[]).map(nm),...(S.leaders||[]).map(nm)].map(s=>String(s).trim()).filter(Boolean))];},
   get:key=>storageGet(key), set:(key,v)=>storageSet(key,v),
-  watch:(key,cb,err)=>{if(typeof db==='undefined'||!db){err&&err();return ()=>{};}const u=db.collection('app_data').doc(key).onSnapshot(s=>{const raw=s.exists?s.data().value:null;if(s.exists){_storageCacheH105[key]=raw;try{localStorage.setItem(key,raw);}catch(e){}}cb(raw,s.exists,s.exists?(s.data().updatedAt||0):0);},e=>{err&&err(e);});_baecharUnsubsH209.add(u);return ()=>{try{u();}catch(e){}_baecharUnsubsH209.delete(u);};},
+  watch:(key,cb,err)=>{if(typeof db==='undefined'||!db){err&&err();return ()=>{};}const u=db.collection('app_data').doc(key).onSnapshot({includeMetadataChanges:true},s=>{const raw=s.exists?s.data().value:null;if(s.exists){_storageCacheH105[key]=raw;try{localStorage.setItem(key,raw);}catch(e){}}cb(raw,s.exists,s.exists?(s.data().updatedAt||0):0,!!(s.metadata&&s.metadata.hasPendingWrites));},e=>{err&&err(e);});_baecharUnsubsH209.add(u);return ()=>{try{u();}catch(e){}_baecharUnsubsH209.delete(u);};},
   close:()=>closeBaecharH209(),
   openListeners:()=>_baecharUnsubsH209.size
 };
@@ -9450,4 +9450,14 @@ function closeSchedH223(){const ov=document.getElementById('sched-ov-h223');if(o
 (function(){
   const f0=finishLogin;
   window.finishLogin=finishLogin=function(){const r=f0.apply(this,arguments);try{const t=document.getElementById('t-sched-h223');if(t)t.classList.toggle('hide',S.role!=='volunteer');}catch(e){}return r;};
+})();
+
+/* ===== H225: 자동 로그인(앱을 다시 열 때)은 위쪽 줄(tryAutoLogin)에서 먼저 끝나서, 뒤에 붙인 로그인 후 처리
+   ([배차] 메뉴 보이기 H209, 전도인 [📅 시간표] H223)가 빠졌다 → 인도자 첫 화면에 [배차]가 보일 때와 안 보일 때가 있던 원인.
+   파일 끝에서 한 번 더 맞춘다. ===== */
+(function syncAfterAutoLoginH225(){
+  try{if(!S.role)return;
+    syncBaecharTabH209();
+    const t=document.getElementById('t-sched-h223');if(t)t.classList.toggle('hide',S.role!=='volunteer');
+  }catch(e){console.warn('[H225]',e);}
 })();

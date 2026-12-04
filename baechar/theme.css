@@ -191,3 +191,7 @@ input[type=date],input[type=time],input[type=text],select{border:1.5px solid var
 .bc-sched-h223 .bs-slot em{font-style:normal;color:#3182F6;font-weight:700;}
 .bc-sched-h223 .bs-slot em.none{color:#B0B8C1;font-weight:600;}
 .bc-sched-h223 .bs-none{font-size:13px;color:#B0B8C1;}
+
+/* H225: 저장 상태 */
+#bc-upd-h219.pend{color:#B25E09;background:#FFF4E5;border-color:#FAC775;}
+#bc-upd-h219.adm{margin-left:8px;vertical-align:middle;display:inline-block;}
