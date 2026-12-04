@@ -754,6 +754,9 @@ const PUBLISHER_SEED_H58=['강경필','강인경','김강용','김구산','김�
   '조선애','조회림','지영숙','차혜원','최경환','최규석','최옥희','최진원','최철영',
   '한정희','홍문자','홍용희','홍정애','황신애','황운성','황재영','황희숙'];
 function mergePublisherSeedH58(){
+  // H227: 끔. 명단은 이제 서버가 기준이다. 예전엔 명단이 바뀔 때마다 처음 명단(89명)에 있던 이름을 다시 넣어서,
+  // 관리자가 지우거나 이름을 바꾼 사람이 다른 폰에 그대로 남고(인도자 배차 명단 포함) 서버에도 되살아났다.
+  return;
   let added=0;
   PUBLISHER_SEED_H58.forEach(nm=>{
     if(!S.volunteers.includes(nm)){S.volunteers.push(nm);added++;}
@@ -9369,7 +9372,8 @@ function openSearchHitH220(k,id){
 (function backButtonH221(){
   const on=id=>{const e=document.getElementById(id);return !!(e&&e.classList.contains('on'));};
   let exiting=false;
-  function arm(){try{if(!(history.state&&history.state.h221))history.pushState({h221:1},'');}catch(e){}}
+  let depthH227=0; // H227: 이 앱이 쌓은 기록 수(나갈 때 한꺼번에 되돌림)
+  function arm(){try{if(depthH227<1){history.pushState({h221:1},'');depthH227++;}}catch(e){}}
   function curTab(){const p=document.querySelector('.page.on');return p?p.id.replace(/^p-/,''):'';}
   function homeTab(){return S.role==='admin'?'admin':'home';}
   // 한 단계 뒤로. 할 일이 있었으면 true
@@ -9405,7 +9409,7 @@ function openSearchHitH220(k,id){
   function askExit(){
     let decided=false;
     const go=()=>{decided=true;exiting=true;try{window.close();}catch(e){}
-      setTimeout(()=>{try{history.back();}catch(e){}},150);
+      setTimeout(()=>{try{history.go(-(depthH227+1));}catch(e){}},150);
       setTimeout(()=>{exiting=false;toast('뒤로가기를 한 번 더 누르면 앱이 닫힙니다.');},900);};
     const m=document.getElementById('app-confirm-modal');
     if(typeof showAppConfirm==='function'&&m){
@@ -9416,12 +9420,18 @@ function openSearchHitH220(k,id){
   }
   window.addEventListener('popstate',()=>{
     if(exiting)return;
+    depthH227=Math.max(0,depthH227-1); // H227: 한 칸 썼음
     let did=false;try{did=stepBack();}catch(e){console.warn('[H221]',e);}
     if(did)arm(); // 다음 뒤로가기도 받을 수 있게 다시 걸어 둠
     else askExit();
   });
   window.backStepH221=stepBack;
   if(document.readyState==='complete')arm();else window.addEventListener('load',arm);
+  // H227: 안드로이드 크롬은 '화면을 누르기 전에' 넣은 기록을 뒤로가기에서 건너뛴다(그래서 묻지 않고 바로 나갔다).
+  // 그래서 화면을 누를 때(사용자 동작 중) 기록을 4칸까지 미리 채워 둔다 → 화면을 안 누르고 뒤로가기를 여러 번 눌러도 한 칸씩 받는다.
+  const RESERVE_H227=4;
+  const gestureArm=()=>{if(exiting)return;try{while(depthH227<RESERVE_H227){history.pushState({h221:1,g:1},'');depthH227++;}}catch(e){}};
+  ['pointerdown','touchstart','keydown'].forEach(ev=>window.addEventListener(ev,gestureArm,{capture:true,passive:true}));
 })();
 
 /* ===== H223: 전도인 "📅 시간표" — 관리자가 배차관리에서 정한 요일별 봉사 시간·인도자를 보기만(서버 문서 1개만 읽음) ===== */
