@@ -680,7 +680,7 @@ function syncRoleUi(){
   if(app)app.classList.toggle('bottom-tabs',S.role==='leader'||S.role==='volunteer');
   document.querySelectorAll('.admin-service-action').forEach(el=>el.classList.toggle('hide',isAdmin));
   document.querySelectorAll('.admin-pin-action').forEach(el=>el.classList.toggle('hide',!isAdmin));
-  document.querySelectorAll('.leader-zone-action').forEach(el=>el.classList.toggle('hide',!isLeader));
+  document.querySelectorAll('.leader-zone-action').forEach(el=>el.classList.add('hide')); // H224: 인도자 홈 맨 위 [구역](지도 크게 보기)은 아래 [전체보기]와 같아서 숨김
   document.querySelectorAll('.route-home-action').forEach(el=>el.classList.toggle('hide',isAdmin));
   document.querySelectorAll('.monitor-home-action').forEach(el=>el.classList.toggle('hide',isAdmin));
   const exit=document.getElementById('t-exit');
