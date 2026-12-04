@@ -9373,7 +9373,8 @@ function openSearchHitH220(k,id){
   const on=id=>{const e=document.getElementById(id);return !!(e&&e.classList.contains('on'));};
   let exiting=false;
   let depthH227=0; // H227: 이 앱이 쌓은 기록 수(나갈 때 한꺼번에 되돌림)
-  function arm(){try{if(depthH227<1){history.pushState({h221:1},'');depthH227++;}}catch(e){}}
+  // H230: 로그인한 동안만 기록을 쌓는다(로그인 전 첫 화면에서는 폰 뒤로가기가 바로 앱을 닫게)
+  function arm(){try{if(!S.role)return;if(depthH227<1){history.pushState({h221:1},'');depthH227++;}}catch(e){}}
   function curTab(){const p=document.querySelector('.page.on');return p?p.id.replace(/^p-/,''):'';}
   function homeTab(){return S.role==='admin'?'admin':'home';}
   // 한 단계 뒤로. 할 일이 있었으면 true
@@ -9411,9 +9412,13 @@ function openSearchHitH220(k,id){
     const go=()=>{decided=true;exiting=true;
       try{exitCleanupH229();}catch(e){}
       // H229: 정리(인도 중 표시 지우기 등)가 서버로 나갈 시간을 조금 준 뒤 닫는다
+      // H230: 카카오톡 안에서 열었으면 카카오톡 창 닫기로 바로 닫는다
+      if(/KAKAOTALK/i.test(navigator.userAgent)){setTimeout(()=>{try{location.href='kakaotalk://inappbrowser/close';}catch(e){}},400);}
       setTimeout(()=>{try{window.close();}catch(e){}},500);
-      setTimeout(()=>{try{history.go(-(depthH227+1));}catch(e){}},650);
-      setTimeout(()=>{exiting=false;toast('뒤로가기를 한 번 더 누르면 앱이 닫힙니다.');},1500);};
+      // 브라우저는 웹페이지가 스스로 창을 닫는 것을 막는 경우가 많다(특히 쌓아 둔 기록이 있으면).
+      // 그래서 쌓아 둔 기록을 모두 걷어 첫 칸으로 돌아간다 → 다음 뒤로가기 한 번에 폰이 바로 앱을 닫는다(묻지 않음).
+      setTimeout(()=>{const d=depthH227;depthH227=0;try{if(d>0)history.go(-d);}catch(e){}},650);
+      setTimeout(()=>{exiting=false;try{toast('로그아웃했습니다. 폰의 뒤로가기를 한 번 더 누르면 앱이 닫힙니다.');}catch(e){}},1300);};
     const m=document.getElementById('app-confirm-modal');
     if(typeof showAppConfirm==='function'&&m){
       showAppConfirm('앱을 나가시겠습니까?','[예]를 누르면 로그아웃하고 앱에서 나갑니다.','예',go);
@@ -9424,6 +9429,7 @@ function openSearchHitH220(k,id){
   window.addEventListener('popstate',()=>{
     if(exiting)return;
     depthH227=Math.max(0,depthH227-1); // H227: 한 칸 썼음
+    if(!S.role)return; // H230: 로그인 전 화면에서는 붙잡지 않음
     let did=false;try{did=stepBack();}catch(e){console.warn('[H221]',e);}
     if(did)arm(); // 다음 뒤로가기도 받을 수 있게 다시 걸어 둠
     else askExit();
@@ -9434,7 +9440,7 @@ function openSearchHitH220(k,id){
   // H227: 안드로이드 크롬은 '화면을 누르기 전에' 넣은 기록을 뒤로가기에서 건너뛴다(그래서 묻지 않고 바로 나갔다).
   // 그래서 화면을 누를 때(사용자 동작 중) 기록을 4칸까지 미리 채워 둔다 → 화면을 안 누르고 뒤로가기를 여러 번 눌러도 한 칸씩 받는다.
   const RESERVE_H227=4;
-  const gestureArm=()=>{if(exiting)return;try{while(depthH227<RESERVE_H227){history.pushState({h221:1,g:1},'');depthH227++;}}catch(e){}};
+  const gestureArm=()=>{if(exiting||!S.role)return;try{while(depthH227<RESERVE_H227){history.pushState({h221:1,g:1},'');depthH227++;}}catch(e){}};
   ['pointerdown','touchstart','keydown'].forEach(ev=>window.addEventListener(ev,gestureArm,{capture:true,passive:true}));
 })();
 
