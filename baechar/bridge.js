@@ -368,3 +368,29 @@ window.bcShowUpdH219=function(){
   el.textContent=txt;
 };
 try{localStorage.removeItem('bc_roster_v1');}catch(e){} // H219: 예전(H212) 폰별 명단 기억 지움
+
+/* ===== H223: 인도자 배차 화면에 "요일별 봉사 시간표·인도자"(관리자가 정한 것, 보기만) — 고른 날짜의 요일을 강조 ===== */
+(function(){
+  if(!window.BC||!window.BC.OK||window.BC.MODE==='admin')return;
+  const DAYS=['일','월','화','수','목','금','토'];
+  const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+  const fmt=t=>{const m=/^(\d{1,2}):(\d{2})/.exec(String(t||''));if(!m)return esc(t);const h=+m[1];return (h<12?'오전 ':'오후 ')+((h%12)||12)+':'+m[2];};
+  window.bcRenderSchedH223=function(){
+    const sc=document.getElementById('appScreen');if(!sc)return;
+    let box=document.getElementById('bc-sched-h223');
+    if(!box){const tb=sc.querySelector('.top-bar');if(!tb)return;box=document.createElement('div');box.id='bc-sched-h223';box.className='card bc-sched-h223';tb.insertAdjacentElement('afterend',box);}
+    let sch={};try{sch=(typeof schedule!=='undefined'&&schedule)||{};}catch(e){}
+    const di=document.getElementById('dateInput');let sel=new Date().getDay();
+    if(di&&di.value){const d=new Date(di.value+'T00:00');if(!isNaN(d))sel=d.getDay();}
+    const rows=[1,2,3,4,5,6,0].map(i=>{const day=DAYS[i];const sl=(sch[day]||[]).slice().sort((a,b)=>String(a.time).localeCompare(String(b.time)));
+      const body=sl.length?sl.map(s=>`<span class="bs-slot"><b>${fmt(s.time)}</b>${s.leader?`<em>인도 ${esc(s.leader)}</em>`:'<em class="none">인도자 미지정</em>'}</span>`).join(''):'<span class="bs-none">모임 없음</span>';
+      return `<div class="bs-row${i===sel?' on':''}"><span class="bs-day">${day}${i===sel?'<i>선택</i>':''}</span><span class="bs-body">${body}</span></div>`;}).join('');
+    const open=box.dataset.open!=='0';
+    box.innerHTML=`<button type="button" class="bs-head" onclick="var b=document.getElementById('bc-sched-h223');b.dataset.open=b.dataset.open==='0'?'1':'0';bcRenderSchedH223();"><span>📅 요일별 봉사 시간표 · 인도자</span><span class="bs-tg">${open?'접기':'펼치기'}</span></button>${open?`<div class="bs-list">${rows}</div>`:''}`;
+  };
+  const later=()=>[100,600,1500,3500].forEach(t=>setTimeout(()=>{try{window.bcRenderSchedH223();}catch(e){}},t));
+  const sh=window.bcShowUpdH219;window.bcShowUpdH219=function(){const r=sh&&sh.apply(this,arguments);later();return r;};
+  document.addEventListener('change',e=>{if(e.target&&e.target.id==='dateInput')later();});
+  document.addEventListener('input',e=>{if(e.target&&e.target.id==='dateInput')later();});
+  later();
+})();

@@ -2345,3 +2345,22 @@ html.baechar-open-h209 .menu-toggle-btn,html.baechar-open-h209 .adm-fab-stack,ht
 .hsr-item-h220 span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#191F28;}
 .hsr-item-h220 em{font-style:normal;font-size:11px;font-weight:700;color:#6B7684;background:#F2F4F6;border-radius:6px;padding:2px 6px;flex-shrink:0;}
 .hsr-empty-h220{padding:14px;text-align:center;font-size:13px;color:var(--txm);}
+
+/* H223: 전도인 요일별 봉사 시간표 */
+.sched-ov-h223{position:fixed;inset:0;z-index:9500;background:rgba(0,0,0,.42);display:none;align-items:flex-end;justify-content:center;}
+.sched-ov-h223.on{display:flex;}
+.sched-card-h223{background:#fff;width:100%;max-width:560px;max-height:86vh;border-radius:20px 20px 0 0;display:flex;flex-direction:column;box-shadow:0 -6px 24px rgba(0,0,0,.18);padding-bottom:env(safe-area-inset-bottom);}
+.sched-hd-h223{display:flex;align-items:center;justify-content:space-between;padding:16px 18px 12px;border-bottom:1px solid #F2F4F6;}
+.sched-hd-h223 b{font-size:17px;color:#191F28;}
+.sched-hd-h223 button{border:none;background:#F2F4F6;border-radius:10px;padding:7px 13px;font-size:14px;font-weight:700;color:#4E5968;}
+.sched-body-h223{overflow-y:auto;}
+.sc-row{display:flex;gap:12px;align-items:flex-start;padding:12px 18px;border-bottom:1px solid #F2F4F6;}
+.sc-row.on{background:#F0F7FF;}
+.sc-day{flex:0 0 58px;font-weight:800;color:#333D4B;font-size:15px;display:flex;flex-direction:column;}
+.sc-day i{font-style:normal;font-size:11px;font-weight:800;color:#fff;background:#3182F6;border-radius:6px;padding:1px 6px;margin-top:3px;width:max-content;}
+.sc-body{flex:1;display:flex;flex-direction:column;gap:5px;min-width:0;}
+.sc-slot{display:flex;gap:9px;align-items:baseline;flex-wrap:wrap;font-size:15px;}
+.sc-slot b{color:#191F28;}
+.sc-slot em{font-style:normal;color:#3182F6;font-weight:700;}
+.sc-slot em.none{color:#B0B8C1;font-weight:600;}
+.sc-none{font-size:13.5px;color:#B0B8C1;}

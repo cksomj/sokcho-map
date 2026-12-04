@@ -9151,7 +9151,7 @@ function s12CurveH206(){const P=[[0,0],[186,80],[211,120],[227,160],[241,215],[2
    인도자·관리자: ☰ [🚗 배차] → 앱 안 전체 화면(배차 화면 바로, 인도자 = 로그인한 사람)
    관리자: 관리자 페이지 맨 아래 [🚗 배차관리] (원형 버튼 맨 끝)
    자료는 속초 앱 서버(baechar_*_v1), 명단은 속초 앱 전도인·인도자 */
-const BAECHAR_VER_H209='20261204-h219';
+const BAECHAR_VER_H209='20261205-h223';
 function canBaecharH209(){return S.role==='admin'||S.role==='leader';}
 function openBaecharH209(){
   if(!canBaecharH209()){toast('배차는 인도자·관리자만 열 수 있습니다.');return;}
@@ -9378,6 +9378,7 @@ function openSearchHitH220(k,id){
     const modals=[['pause-note-modal',()=>closePauseNote()],['zone-number-modal',()=>closeZoneNumberModal()],['apt-order-modal',()=>closeAptOrderBoxH152()],['pin-ask-modal',()=>closePinAskH175()],['dis-setup-modal',()=>closeDisabledSetupH163()],['s12-viewer',()=>closeS12Viewer()],['s13-viewer',()=>closeS13Viewer()]];
     for(const [id,fn] of modals){if(on(id)){try{fn();}catch(e){}return true;}}
     if(document.getElementById('baechar-ov-h209')){closeBaecharH209();return true;}
+    {const so=document.getElementById('sched-ov-h223');if(so&&so.classList.contains('on')){closeSchedH223();return true;}} // H223
     const sf=document.getElementById('svc-fullscreen'),af=document.getElementById('apt-svc-fullscreen');
     if((sf&&sf.style.display!=='none'&&sf.style.display!=='')||(af&&af.style.display!=='none'&&af.style.display!=='')){toast('봉사 중입니다. 화면의 [일시정지]·[완료] 버튼으로 나가 주세요.');return true;}
     const bar=document.getElementById('tabbar');if(bar&&bar.classList.contains('menu-open')){closeMainMenu();return true;}
@@ -9387,6 +9388,10 @@ function openSearchHitH220(k,id){
     const sd=document.getElementById('side-zone-detail');if(sd&&sd.style.display==='block'){closeSideDetail();return true;}
     const login=document.getElementById('scr-login');if(login&&login.offsetParent!==null)return false;
     const t=curTab();
+    // H223: 관리자 — 펼친 관리 항목이 있으면 먼저 관리자 첫 화면으로
+    if(t==='admin'&&S.adminFocusH148){clearAdminFocusH148();return true;}
+    // H223: 구역 경로 화면(목록 안 상세)이 열려 있으면 목록으로
+    if(t==='route'){const rd=document.getElementById('rd-view');if(rd&&rd.style.display!=='none'&&S.role==='admin'){try{backList();}catch(e){}return true;}}
     if(t==='home'){
       if(S.undoneModeH178){closeUndoneH178();return true;}
       const panel=document.getElementById('home-list-panel');
@@ -9417,4 +9422,32 @@ function openSearchHitH220(k,id){
   });
   window.backStepH221=stepBack;
   if(document.readyState==='complete')arm();else window.addEventListener('load',arm);
+})();
+
+/* ===== H223: 전도인 "📅 시간표" — 관리자가 배차관리에서 정한 요일별 봉사 시간·인도자를 보기만(서버 문서 1개만 읽음) ===== */
+function schedHtmlH223(sch){
+  const DAYS=['일','월','화','수','목','금','토'];const today=new Date().getDay();
+  const fmt=t=>{const m=/^(\d{1,2}):(\d{2})/.exec(String(t||''));if(!m)return esc(String(t||''));const h=+m[1];return (h<12?'오전 ':'오후 ')+((h%12)||12)+':'+m[2];};
+  return [1,2,3,4,5,6,0].map(i=>{const day=DAYS[i];const sl=((sch&&sch[day])||[]).slice().sort((a,b)=>String(a.time).localeCompare(String(b.time)));
+    const body=sl.length?sl.map(s=>`<span class="sc-slot"><b>${fmt(s.time)}</b>${s.leader?`<em>인도 ${esc(s.leader)}</em>`:'<em class="none">인도자 미지정</em>'}</span>`).join(''):'<span class="sc-none">모임 없음</span>';
+    return `<div class="sc-row${i===today?' on':''}"><span class="sc-day">${day}요일${i===today?'<i>오늘</i>':''}</span><span class="sc-body">${body}</span></div>`;}).join('');
+}
+function openSchedH223(){
+  try{closeMainMenu();}catch(e){}
+  let ov=document.getElementById('sched-ov-h223');
+  if(!ov){ov=document.createElement('div');ov.id='sched-ov-h223';ov.className='sched-ov-h223';
+    ov.innerHTML='<div class="sched-card-h223"><div class="sched-hd-h223"><b>📅 요일별 봉사 시간표</b><button type="button" onclick="closeSchedH223()">닫기</button></div><div id="sched-body-h223" class="sched-body-h223"><div class="sc-none" style="padding:18px;text-align:center;">불러오는 중...</div></div></div>';
+    ov.addEventListener('click',e=>{if(e.target===ov)closeSchedH223();});document.body.appendChild(ov);}
+  ov.classList.add('on');
+  const show=raw=>{let cfg=null;try{cfg=raw?JSON.parse(raw):null;}catch(e){}
+    const b=document.getElementById('sched-body-h223');if(!b)return;
+    b.innerHTML=cfg&&cfg.schedule?schedHtmlH223(cfg.schedule):'<div class="sc-none" style="padding:18px;text-align:center;">아직 정해진 시간표가 없습니다.</div>';};
+  const cached=_storageCacheH105['baechar_config_v1']||(()=>{try{return localStorage.getItem('baechar_config_v1');}catch(e){return null;}})();
+  if(cached)show(cached);
+  try{db.collection('app_data').doc('baechar_config_v1').get().then(s=>{if(s.exists){const v=s.data().value;_storageCacheH105['baechar_config_v1']=v;show(v);}else if(!cached)show(null);}).catch(()=>{if(!cached)show(null);});}catch(e){if(!cached)show(null);}
+}
+function closeSchedH223(){const ov=document.getElementById('sched-ov-h223');if(ov)ov.classList.remove('on');}
+(function(){
+  const f0=finishLogin;
+  window.finishLogin=finishLogin=function(){const r=f0.apply(this,arguments);try{const t=document.getElementById('t-sched-h223');if(t)t.classList.toggle('hide',S.role!=='volunteer');}catch(e){}return r;};
 })();
