@@ -2390,3 +2390,5 @@ html.baechar-open-h209 .menu-toggle-btn,html.baechar-open-h209 .adm-fab-stack,ht
 .close-hint-h232 span{display:block;margin-top:6px;font-size:14px;color:#B0B8C1;font-weight:600;}
 .close-hint-h232::after{content:'';position:absolute;left:50%;bottom:-8px;transform:translateX(-50%);border:8px solid transparent;border-bottom:0;border-top-color:#191F28;}
 #scr-login:not(.active) .close-hint-h232{display:none;}
+/* H237: 기본보기(16단계) 이름표는 조금 작게 */
+.lbl-small-h237 .zone-map-label{font-size:10px!important;padding:2px 6px!important;}

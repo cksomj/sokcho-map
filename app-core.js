@@ -7995,8 +7995,9 @@ tryAutoLogin();
       const tf=`translate(${st.tx}px,${st.ty}px) scale(${st.r})`;
       layers.forEach(l=>{l.style.transformOrigin=`${st.ox}px ${st.oy}px`;l.style.transform=tf;});
     }
-    function clear(){layers.forEach(l=>{l.style.transform='';l.style.transformOrigin='';});if(st&&st.parent)st.parent.style.overflow=st.prevOverflow;}
+    function clear(s0){layers.forEach(l=>{l.style.transform='';l.style.transformOrigin='';});if(s0&&s0.parent)s0.parent.style.overflow=s0.prevOverflow;} // H237: 손 뗀 뒤 바깥 틀 원래대로
     el.addEventListener('touchstart',e=>{
+      if(e.touches.length===1&&st){const s0=st;st=null;if(raf){cancelAnimationFrame(raf);raf=0;}clear(s0);if(map.dragging)map.dragging.enable();} // H237: 손 뗌을 못 받은 채 남은 확대 상태 풀기
       if(e.touches.length!==2)return;
       e.preventDefault();
       const rect=el.getBoundingClientRect(),m=mid(e.touches);
@@ -8017,7 +8018,7 @@ tryAutoLogin();
     function end(e){
       if(!st||(e.touches&&e.touches.length>=2))return;
       const s=st;st=null;if(raf){cancelAnimationFrame(raf);raf=0;}
-      clear();
+      clear(s);
       if(map.dragging)map.dragging.enable();
       const lr=Math.log2(s.r);
       const dz=lr>0?Math.floor(lr+0.7):-Math.floor(-lr+0.7); // 약 1.25배 이상 벌리면 한 단계, 2.5배면 두 단계
@@ -9600,3 +9601,54 @@ const _pendingWritesH236=new Set();
 (function(){const m0=manualSyncNowH119;window.manualSyncNowH119=manualSyncNowH119=function(){
   if(S.role==='admin'){document.querySelectorAll('iframe').forEach(fr=>{try{const w=fr.contentWindow;if(w&&/baechar/.test(w.location.href)&&typeof w.saveConfig==='function'&&w.document.querySelectorAll('.bc-mr .bc-nm').length>5)w.saveConfig();}catch(e){}});}
   return m0.apply(this,arguments);};})();
+
+/* ===== H237: ① [전체보기] 상태에서 [구역 목록]을 누르면 기본 보기로 돌아가며 목록을 연다(전에는 목록이 숨은 채 멈춘 것처럼 보임)
+   ② [기본보기] — 시내(구역이 가장 많이 모인 곳) 가운데, 16단계. 구역 이름이 보이고 겹치는 이름표는 숨김 ===== */
+const HOME_BASIC_ZOOM_H237=16;
+let _homeDenseCenterH237=null;
+function homeDenseCenterH237(){
+  if(_homeDenseCenterH237&&_homeDenseCenterH237.n===S.zones.length)return _homeDenseCenterH237.c;
+  const cs=S.zones.map(x=>{try{return zoneCenter(x);}catch(e){return null;}}).filter(c=>c&&Number.isFinite(+c[0])&&Number.isFinite(+c[1])).map(c=>L.latLng(+c[0],+c[1]));
+  if(!cs.length)return null;
+  let best=cs[0],bn=-1;cs.forEach(a=>{let n=0;cs.forEach(b=>{if(a.distanceTo(b)<700)n++;});if(n>bn){bn=n;best=a;}});
+  _homeDenseCenterH237={n:S.zones.length,c:best};return best;
+}
+window.homeBasicViewH157=homeBasicViewH157=function(){
+  if(!homeMapInst)return;
+  const z=S.homeSelectedZone!=null&&S.zones.find(x=>x.id===S.homeSelectedZone);
+  let center=null;if(z){const b=boundsForZoneSet([z]);if(b)center=b.getCenter();}
+  if(!center)center=homeDenseCenterH237()||L.latLng(38.20138,128.59350);
+  homeMapInst.setView(center,clampMapZoom(homeMapInst,HOME_BASIC_ZOOM_H237),{animate:false});
+  setTimeout(declutterHomeLabelsH237,60);
+};
+(function(){const zl=zoneLabelsVisible;window.zoneLabelsVisible=zoneLabelsVisible=function(map){
+  if(map&&map===homeMapInst&&typeof map.getZoom==='function'){const z=map.getZoom();return z>=HOME_BASIC_ZOOM_H237&&z<=19;}
+  return zl.apply(this,arguments);};})();
+// 이름표 겹침 정리 — 16단계에서만(17단계 이상은 전처럼 모두 보임). 고른 구역·미완료 먼저
+function declutterHomeLabelsH237(){
+  if(!homeMapInst||typeof homeHitCacheH155==='undefined')return;
+  const small=homeMapInst.getZoom()<17;
+  const c=homeMapInst.getContainer();if(c)c.classList.toggle('lbl-small-h237',small);
+  const items=[];
+  homeHitCacheH155.forEach((it,id)=>{if(!it.mk||!it.mkOn)return;const el=it.mk.getElement&&it.mk.getElement();const lab=el&&el.firstElementChild;if(!lab)return;
+    lab.style.visibility='';if(!small)return;
+    const pr=(+id===S.homeSelectedZone?0:/⏸/.test(lab.textContent)?1:2);items.push({lab,pr});});
+  if(!small)return;
+  items.sort((a,b)=>a.pr-b.pr);const kept=[];
+  items.forEach(x=>{const r=x.lab.getBoundingClientRect();if(!r.width)return;
+    const hit=kept.some(k=>r.left<k.right+2&&r.right>k.left-2&&r.top<k.bottom+2&&r.bottom>k.top-2);
+    if(hit)x.lab.style.visibility='hidden';else kept.push(r);});
+}
+(function(){
+  const dh=drawHomeZones;window.drawHomeZones=drawHomeZones=function(){const r=dh.apply(this,arguments);setTimeout(declutterHomeLabelsH237,0);return r;};
+  let hooked=null;const hook=()=>{if(homeMapInst&&hooked!==homeMapInst){hooked=homeMapInst;homeMapInst.on('zoomend moveend',()=>setTimeout(declutterHomeLabelsH237,30));}};
+  setInterval(hook,1000);hook();
+  const th=toggleHomeListPanel;window.toggleHomeListPanel=toggleHomeListPanel=function(){
+    const page=document.getElementById('p-home');const panel=document.getElementById('home-list-panel');
+    if(page&&page.classList.contains('home-wide')){
+      toggleHomeWide(); // 기본 보기로
+      if(panel&&panel.classList.contains('home-list-collapsed'))return th.apply(this,arguments); // 그리고 목록 열기
+      return;
+    }
+    return th.apply(this,arguments);};
+})();
