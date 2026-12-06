@@ -9554,3 +9554,27 @@ window.closeAppNowH231=closeAppNowH231=function(){
 (function(){const b=document.getElementById('close-app-btn-h231');if(b){const nb=b.cloneNode(true);nb.addEventListener('click',()=>closeAppNowH231());b.replaceWith(nb);}})();
 
 (function(){const lo=doLogout;window.doLogout=doLogout=function(){const r=lo.apply(this,arguments);try{window.unwindHistoryH232&&window.unwindHistoryH232();}catch(e){}return r;};})(); // H232
+
+/* ===== H235: 봉사자 명단 = 배차 명단 — 인도자도 봉사자 명단에 늘 들어 있게. 봉사자 명단에서 지우면 인도자 명단에서도 지움(배차 ✕와 같음) ===== */
+function syncVolCountH235(){const a=document.getElementById('a-vol');if(a&&Array.isArray(S.volunteers))a.textContent=S.volunteers.length;}
+function ensureLeadersInVolunteersH235(){
+  try{
+    if(S.role!=='admin')return 0;                       // 명단 맞추기는 관리자 기기에서만(쓰기 줄이기)
+    if(!_storageCacheH105||_storageCacheH105['sokcho_volunteers']==null)return 0; // 서버 명단을 받기 전에는 손대지 않음
+    if(!Array.isArray(S.volunteers)||!Array.isArray(S.leaders))return 0;
+    const miss=S.leaders.map(l=>String(l&&l.name||'').trim()).filter(n=>n&&!S.volunteers.includes(n));
+    if(!miss.length)return 0;
+    miss.forEach(n=>S.volunteers.push(n));persistVolunteers();
+    try{renderVolList();}catch(e){}try{fillSel();}catch(e){}syncVolCountH235();
+    return miss.length;
+  }catch(e){return 0;}
+}
+(function(){
+  const pl=persistLeaders;window.persistLeaders=persistLeaders=function(){const r=pl.apply(this,arguments);setTimeout(ensureLeadersInVolunteersH235,0);return r;};
+  const rv=rmVol;window.rmVol=rmVol=function(nm){const isL=(S.leaders||[]).some(l=>l.name===nm);
+    if(isL){S.leaders=S.leaders.filter(l=>l.name!==nm);pl();try{renderLeaderList();}catch(e){}try{fillSelForRole('leader');}catch(e){}}
+    const r=rv.apply(this,arguments);syncVolCountH235();if(isL)toast(nm+' 삭제 (인도자 명단에서도 삭제)');return r;};
+  const rr=_reloadAfterRemoteChangeH105;window._reloadAfterRemoteChangeH105=_reloadAfterRemoteChangeH105=function(key){const r=rr.apply(this,arguments);if(key==='sokcho_leaders'||key==='sokcho_volunteers')setTimeout(ensureLeadersInVolunteersH235,400);return r;};
+  const fl=finishLogin;window.finishLogin=finishLogin=function(){const r=fl.apply(this,arguments);setTimeout(ensureLeadersInVolunteersH235,1500);return r;};
+  setTimeout(ensureLeadersInVolunteersH235,2500); // 자동 로그인(관리자)
+})();
