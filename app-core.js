@@ -9154,7 +9154,7 @@ function s12CurveH206(){const P=[[0,0],[186,80],[211,120],[227,160],[241,215],[2
    인도자·관리자: ☰ [🚗 배차] → 앱 안 전체 화면(배차 화면 바로, 인도자 = 로그인한 사람)
    관리자: 관리자 페이지 맨 아래 [🚗 배차관리] (원형 버튼 맨 끝)
    자료는 속초 앱 서버(baechar_*_v1), 명단은 속초 앱 전도인·인도자 */
-const BAECHAR_VER_H209='20261205-h226';
+const BAECHAR_VER_H209='20261206-h236';
 function canBaecharH209(){return S.role==='admin'||S.role==='leader';}
 function openBaecharH209(){
   if(!canBaecharH209()){toast('배차는 인도자·관리자만 열 수 있습니다.');return;}
@@ -9578,3 +9578,25 @@ function ensureLeadersInVolunteersH235(){
   const fl=finishLogin;window.finishLogin=finishLogin=function(){const r=fl.apply(this,arguments);setTimeout(ensureLeadersInVolunteersH235,1500);return r;};
   setTimeout(ensureLeadersInVolunteersH235,2500); // 자동 로그인(관리자)
 })();
+
+/* ===== H236: 명단·배차 수정은 바로 서버로(1.5초 기다리지 않음). 화면을 닫거나 내리면 남은 저장을 즉시 보냄 ===== */
+const INSTANT_KEYS_H236=new Set(['sokcho_volunteers','sokcho_leaders','baechar_config_v1']);
+const _pendingWritesH236=new Set();
+(function(){
+  const sch=_scheduleFirestoreWriteH105;
+  window._scheduleFirestoreWriteH105=_scheduleFirestoreWriteH105=function(key){
+    const r=sch.apply(this,arguments);
+    if(typeof db==='undefined'||!db||FIRESTORE_SYNC_EXCLUDED_KEYS_H105.has(key))return r;
+    if(INSTANT_KEYS_H236.has(key)){clearTimeout(_firestoreWriteTimersH105[key]);_writeToFirestoreNowH105(key);}
+    else _pendingWritesH236.add(key);
+    return r;};
+  const wn=_writeToFirestoreNowH105;window._writeToFirestoreNowH105=_writeToFirestoreNowH105=function(key){_pendingWritesH236.delete(key);return wn.apply(this,arguments);};
+  const flush=()=>{[..._pendingWritesH236].forEach(k=>{clearTimeout(_firestoreWriteTimersH105[k]);_writeToFirestoreNowH105(k);});};
+  window.flushPendingWritesH236=flush;
+  document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')flush();});
+  window.addEventListener('pagehide',flush);
+})();
+// H236: [바로 반영하기] — 배차관리 화면이 열려 있으면 그 화면의 최신 명단·일정도 함께 보냄
+(function(){const m0=manualSyncNowH119;window.manualSyncNowH119=manualSyncNowH119=function(){
+  if(S.role==='admin'){document.querySelectorAll('iframe').forEach(fr=>{try{const w=fr.contentWindow;if(w&&/baechar/.test(w.location.href)&&typeof w.saveConfig==='function'&&w.document.querySelectorAll('.bc-mr .bc-nm').length>5)w.saveConfig();}catch(e){}});}
+  return m0.apply(this,arguments);};})();

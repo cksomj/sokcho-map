@@ -261,7 +261,7 @@ window.bcAdminListSetupH215=function(){
   const box=document.getElementById('excelFile');if(box&&box.parentElement)box.parentElement.style.display='none';
   const ml=document.getElementById('adminML');if(ml&&ml.previousElementSibling)ml.previousElementSibling.style.display='none';
   if(ml)ml.classList.add('bc-ml');
-  let tSave=0;const autoSave=()=>{clearTimeout(tSave);tSave=setTimeout(()=>{try{saveConfig();}catch(e){}const s=document.getElementById('bc-ml-saved');if(s){s.textContent='저장됨';setTimeout(()=>{if(s)s.textContent='';},1500);}},500);};
+  const autoSave=()=>{try{saveConfig();}catch(e){}const s=document.getElementById('bc-ml-saved');if(s){s.textContent='저장됨';setTimeout(()=>{if(s)s.textContent='';},1500);}}; // H236: 바로 저장
   window.bcAttrH215=function(name,key,val){const m=members.find(x=>x.name===name);if(!m)return;
     if(key==='hasCar')m.hasCar=!!val;else if(key==='pioneer')m.role=val?'pioneer':'pub';else if(key==='pub')m.role=val?'pub':'pioneer';else if(key==='gender')m.gender=val;
     renderAML();autoSave();};
